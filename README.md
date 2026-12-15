@@ -2,6 +2,7 @@
 
 **A free, chemistry-themed virtual collectible card game.**
 
+[![CI](https://github.com/uberfap/research-case/actions/workflows/ci.yml/badge.svg)](https://github.com/uberfap/research-case/actions/workflows/ci.yml)
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-0.2.0-8b5cf6.svg)](CHANGELOG.md)
 
@@ -37,6 +38,27 @@ Open `dist/index.html` in a browser. For reliable origin-based storage during de
 | Legendary | 13 | 1% | 0.0769% |
 
 A draw selects a rarity first, then uniformly selects a card from that tier. Previews never add copies. Changing a card's tier changes the per-card probabilities in the affected tiers, not the fixed tier weights.
+
+## Development
+
+```sh
+npm test
+python -m pip install -r requirements-dev.txt
+python -m playwright install chromium
+npm run test:browser
+```
+
+The deterministic suite verifies every card, all probability buckets, aliases, migration, timing, preview isolation, skip and double-click protection. The Chromium suite checks rendering, animation, audio calls and optionally persistence on a real HTTP origin. CI also produces a gameplay screenshot as an artifact.
+
+```text
+src/       HTML shell, stylesheet, game and catalog
+scripts/   Standalone HTML builder
+tests/     Deterministic and Chromium regression tests
+docs/      Architecture and deployment notes
+dist/      Generated standalone file (not tracked)
+```
+
+See [architecture](docs/architecture.md), [deployment](docs/deployment.md) and [contributing](CONTRIBUTING.md). GitHub Pages deployment is available after configuring Pages to use GitHub Actions.
 
 ## Credits and license
 

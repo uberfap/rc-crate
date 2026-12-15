@@ -1,0 +1,42 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: research-case-standalone
+          path: dist/index.html
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-dev.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: npm run build
+      - name: Test real browser and reload persistence
+        run: |
+          python -m http.server 8000 --directory dist &
+          for i in {1..20}; do curl -fsS http://localhost:8000/ >/dev/null && break; sleep 1; done
+          RC_TEST_URL=http://localhost:8000/ RC_SCREENSHOT=preview.png python tests/browser_smoke.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gameplay-screenshot
+          path: preview.png
