@@ -4,7 +4,7 @@ Formerly Research Case. Built for the Research Community; the planned Discord co
 
 **A free, chemistry-themed virtual collectible card game.**
 
-[![CI](https://github.com/uberfap/research-case/actions/workflows/ci.yml/badge.svg)](https://github.com/uberfap/research-case/actions/workflows/ci.yml)
+[![CI](https://github.com/uberfap/rc-crate/actions/workflows/ci.yml/badge.svg)](https://github.com/uberfap/rc-crate/actions/workflows/ci.yml)
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-0.2.0-8b5cf6.svg)](CHANGELOG.md)
 
@@ -15,8 +15,8 @@ RC Crate brings the visual style of a case-opening reel to a digital collection 
 Requires Node.js 22 or later. No npm dependencies need to be installed.
 
 ```sh
-git clone https://github.com/uberfap/research-case.git
-cd research-case
+git clone https://github.com/uberfap/rc-crate.git
+cd rc-crate
 npm run build
 ```
 
@@ -77,7 +77,7 @@ See [Alfred integration notes](docs/alfred-integration.md) for the adapter and p
 
 ### Interactive animation visualizer
 
-Open the **alfred-visualizer** artifact from a successful [CI run](https://github.com/uberfap/research-case/actions/workflows/ci.yml) and extract `index.html`. The self-contained HTML plays the actual rendered WebPs for six curated cards, including MDPV, offline; no install or server is required.
+Open the **alfred-visualizer** artifact from a successful [CI run](https://github.com/uberfap/rc-crate/actions/workflows/ci.yml) and extract `index.html`. The self-contained HTML plays the actual rendered WebPs for six curated cards, including MDPV, offline; no install or server is required.
 
 For any of the 464 cards, use the local live renderer:
 
