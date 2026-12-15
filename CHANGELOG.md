@@ -1,0 +1,11 @@
+# Changelog
+
+## 0.2.0 — 2026-12-15
+
+First repository-ready edition of Research Case Series 02.
+
+- Preserve the 464-card catalog, 12 sets, five rarity tiers and 11.21-second reel.
+- Preserve previews, skip, synthesized audio, search, collection filters and save migration.
+- Separate HTML, CSS and JavaScript with a reproducible standalone build.
+- Start new installations with an empty inventory rather than the prototype checkpoint.
+- Publish under GNU AGPL v3 with explicit attribution to Alfred and Xenorio.

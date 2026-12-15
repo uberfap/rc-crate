@@ -1,0 +1,20 @@
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+const root = fileURLToPath(new URL('../', import.meta.url));
+const read = name => readFile(join(root, 'src', name), 'utf8');
+const [template, css, js] = await Promise.all(['index.html', 'styles.css', 'game.js'].map(read));
+const replace = (html, marker, value) => {
+  if (html.split(marker).length !== 2) throw new Error(`Expected exactly one ${marker}`);
+  return html.replace(marker, () => value);
+};
+if (/<\/script\s*>/i.test(js) || /<\/style\s*>/i.test(css)) throw new Error('Unsafe inline closing tag');
+let html = replace(template, '<!-- INLINE_STYLE -->', `<style>\n${css}</style>`);
+html = replace(html, '<!-- INLINE_SCRIPT -->', `<script>\n${js}</script>`);
+await mkdir(join(root, 'dist'), { recursive: true });
+const license = await readFile(join(root, 'LICENSE'), 'utf8');
+const notice = await readFile(join(root, 'NOTICE.md'), 'utf8');
+if (license.includes('-->') || notice.includes('-->')) throw new Error('Unsafe license comment');
+html = html.replace(/<!doctype html>/i, match => `${match}\n<!--\n${notice}\n${license}-->\n`);
+await writeFile(join(root, 'dist', 'index.html'), html);
+console.log('Built dist/index.html (standalone, no external assets)');
