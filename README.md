@@ -1,4 +1,6 @@
-# Research Case
+# RC Crate
+
+Formerly Research Case. Built for the Research Community; the planned Discord command remains `/case`.
 
 **A free, chemistry-themed virtual collectible card game.**
 
@@ -6,7 +8,7 @@
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-0.2.0-8b5cf6.svg)](CHANGELOG.md)
 
-Research Case brings the visual style of a case-opening reel to a digital collection of chemical identifiers. Open free virtual cases, discover cards from twelve sets, browse your collection, and preview procedural crystal artwork. No purchases, real-world prizes, or accounts are involved.
+RC Crate brings the visual style of a case-opening reel to a digital collection of chemical identifiers. Open free virtual cases, discover cards from twelve sets, browse your collection, and preview procedural crystal artwork. No purchases, real-world prizes, or accounts are involved.
 
 ## Getting started
 
@@ -62,7 +64,7 @@ See [architecture](docs/architecture.md), [deployment](docs/deployment.md) and [
 
 ## Alfred-compatible renderer
 
-Research Case now contains the actual [Alfred case-opening renderer](https://github.com/ResearchCommunity/Alfred/blob/e3c2cb3126818e5295705ba2288be0bb73f77acb/src/features/chastity/spin-animation.ts), adapted for the shared Series 02 catalog. It generates 640 × 190 animated WebP attachments using Sharp, with the upstream five-second roll, celebration and glint. The browser remains dependency-free and retains its current interactive animation. The server renderer is an optional development path and is not yet a deployed Discord feature.
+RC Crate now contains the actual [Alfred case-opening renderer](https://github.com/ResearchCommunity/Alfred/blob/e3c2cb3126818e5295705ba2288be0bb73f77acb/src/features/chastity/spin-animation.ts), adapted for the shared Series 02 catalog. It generates 640 × 190 animated WebP attachments using Sharp, with the upstream five-second roll, celebration and glint. The browser remains dependency-free and retains its current interactive animation. The server renderer is an optional development path and is not yet a deployed Discord feature.
 
 ```sh
 # Node 26, matching Alfred
@@ -94,6 +96,6 @@ The Alfred-compatible backend implements free, non-redeemable Research Tokens: 5
 
 ## Credits and license
 
-Special thanks to Xenorio and the [Alfred](https://github.com/ResearchCommunity/Alfred) contributors for the inspiration. Research Case is licensed under the [GNU Affero General Public License v3](LICENSE). See [NOTICE.md](NOTICE.md) for attribution and scope.
+Special thanks to Xenorio and the [Alfred](https://github.com/ResearchCommunity/Alfred) contributors for the inspiration. RC Crate is licensed under the [GNU Affero General Public License v3](LICENSE). See [NOTICE.md](NOTICE.md) for attribution and scope.
 
 This is a fictional collection game, not a chemical database or medical resource. Card rarity does not describe chemical potency, safety, prevalence or value. References are external and have not been independently audited. No money or real-world substances are exchanged.

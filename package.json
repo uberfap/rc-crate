@@ -1,8 +1,8 @@
 {
-  "name": "research-case",
+  "name": "rc-crate",
   "version": "0.2.0",
   "private": true,
-  "description": "A standalone, free virtual chemistry-themed collectible-card game.",
+  "description": "RC Crate — a free virtual collectible-card game for Research Community.",
   "license": "AGPL-3.0-only",
   "type": "module",
   "engines": {
