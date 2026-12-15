@@ -6,6 +6,8 @@ on:
       - tests/test_import_compounds.py
       - scripts/review_compounds_evidence.py
       - tests/test_review_compounds_evidence.py
+      - scripts/reconcile_compounds.py
+      - tests/test_reconcile_compounds.py
       - src/core/catalog.js
       - .github/workflows/compounds-reference.yml
   workflow_dispatch:
@@ -24,6 +26,7 @@ jobs:
           python-version: '3.12'
       - run: python tests/test_import_compounds.py
       - run: python tests/test_review_compounds_evidence.py
+      - run: python tests/test_reconcile_compounds.py
       - uses: actions/checkout@v4
         with:
           repository: uberfap/compounds
@@ -32,10 +35,12 @@ jobs:
           persist-credentials: false
       - run: python scripts/import_compounds.py reference-compounds --output compounds-reference-review.json
       - run: python scripts/review_compounds_evidence.py reference-compounds --output compounds-evidence-review.json
+      - run: python scripts/reconcile_compounds.py reference-compounds --output compound-reconciliation.json
       - uses: actions/upload-artifact@v4
         with:
           name: compounds-reference-review
           path: |
             compounds-reference-review.json
             compounds-evidence-review.json
+            compound-reconciliation.json
           if-no-files-found: error
