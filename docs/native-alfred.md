@@ -30,3 +30,7 @@ The subsequent editorial design replaces the shared crystal icon with twelve fam
 ## Dark analytical catalogue plates
 
 Final art uses a charcoal reference-catalogue layout with family band, independent game rarity, actual catalogue number, family size, and a five-tier histogram of actual card counts within the family. Family art is abstract and explicitly labeled, not measured spectra or chemical structures. No unverified external chemistry data is embedded. The reel and economy are unchanged. The owner's separate Compounds catalogue is a possible future identity source, but exact identity and formula validation must precede import.
+
+## Approved catalogue layout — remove right-side graphics only
+
+Keep the dark catalogue plate, serif title, original rounded double frame, family banner, rarity label and marks, index and set-size fields. Remove the abstract art and rarity-count histogram. Extend the existing horizontal rules and footer across the available width; allow long names to use the extra space without increasing the maximum title size. The opening reel is unchanged.
