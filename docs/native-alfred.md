@@ -1,6 +1,6 @@
 # Native Alfred integration (staging)
 
-RC Crate is a feature of Alfred, not another Discord bot. Alfred is the dealer. Commands are /case open, daily, balance, collection and odds. One open costs 50 RT; there are no batch openings. Public opening replies use the exact approved renderer and private balance, collection, odds and daily replies are ephemeral. One opening per member and at most two simultaneous openings across the process; rejected busy requests do not spend tokens.
+RC Crate is a feature of Alfred, not another Discord bot. Alfred is the existing bot; Albert the Dealer is the fictional RC Crate character. Albert appears in the embed author line. Discord messages are sent by Alfred, not a second bot. Commands are /case open, daily, balance, collection and odds. One open costs 50 RT; there are no batch openings. Public opening replies use the exact approved renderer and private balance, collection, odds and daily replies are ephemeral. One opening per member and at most two simultaneous openings across the process; rejected busy requests do not spend tokens.
 
 The staging script targets upstream e3c2cb3126818e5295705ba2288be0bb73f77acb and requires a clean checkout. It copies the validated engine, storage and renderer; it only adds TypeScript annotations to the shared catalog for Alfred's strict build. It adds an optional rcCrate channel configuration and lets Alfred's existing feature discovery find the Sapphire command. No upstream writes or live credentials.
 

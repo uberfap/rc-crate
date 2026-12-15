@@ -18,6 +18,7 @@ for(const f of ['economy.ts','economy-repository.ts','play-session.ts','spin-ani
 let engine=await readFile(join(root,'src/alfred/engine.ts'),'utf8');
 engine=once(engine,"'../core/catalog.js'","'./catalog.ts'");
 engine=once(engine,'weight: TIER_WEIGHTS[i],','weight: TIER_WEIGHTS[i]!,');
+engine=once(engine,'return drawFromBins(bins, pick) as Card;','return drawFromBins<Card>(bins, pick);');
 await writeFile(join(dir,'engine.ts'),engine);
 let catalog=await readFile(join(root,'src/core/catalog.js'),'utf8');
 catalog=once(catalog,'const catalogRows = [','const catalogRows: readonly (readonly [number,string,number,string,number])[] = [');

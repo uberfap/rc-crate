@@ -18,12 +18,12 @@ const MAX_OPENINGS = 2;
 const PAGE_SIZE = 12;
 const title = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const embed = (heading: string, description: string, color = 0x8b5cf6): APIEmbed => ({
-	author: { name: 'Alfred · The Dealer' },
+	author: { name: 'Albert the Dealer' },
 	title: heading, description, color,
 	footer: { text: 'RC Crate · Series 02 · Virtual Research Tokens' },
 });
 
-@ApplyOptions<Command.Options>({ name: 'case', description: 'Open and collect RC Crate cards with Alfred the Dealer' })
+@ApplyOptions<Command.Options>({ name: 'case', description: 'Open and collect RC Crate cards with Albert the Dealer' })
 export class CaseCommand extends Command {
 	public override registerApplicationCommands(registry: Command.Registry): void {
 		if (!this.container.config.rcCrate) return;
@@ -103,7 +103,7 @@ export class CaseCommand extends Command {
 			let image = outcome.media?.result;
 			if (outcome.media) {
 				try {
-					await interaction.editReply({embeds:[{...embed('Opening crate','One crate · '+RULES.openingCost+' RT'),image:{url:'attachment://opening.webp'}}],
+					await interaction.editReply({embeds:[{...embed('Albert is opening your crate','One crate · '+RULES.openingCost+' RT'),image:{url:'attachment://opening.webp'}}],
 						files:[{attachment:outcome.media.animation,name:'opening.webp'}],attachments:[]});
 					await setTimeout(outcome.media.durationMs+1000);
 				} catch (error) {
