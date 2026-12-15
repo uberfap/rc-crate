@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Transport-independent command boundary. The renderer never chooses the outcome.
-import { CaseEconomy, type Player, type ActionReply } from './economy.ts';
+import type { CaseEconomy, Player, ActionReply } from './economy.ts';
 import { DEFAULT_WHEEL, type Card } from './engine.ts';
 import type { RenderedSpin } from './spin-animation.ts';
 

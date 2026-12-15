@@ -118,6 +118,7 @@ export class CaseEconomy {
       const now=this.clock();
       if(issued<=now-RECEIPT_WINDOW_MS) throw new EconomyError('expired','Interaction is too old');
       if(issued>now+FUTURE_TOLERANCE_MS) throw new EconomyError('future','Interaction timestamp is in the future');
+      // oxlint-disable-next-line no-await-in-loop -- each CAS retry must read the latest committed version
       const loaded=await this.store.load(id);
       const day=today(now);
       const s=loaded??initial(id,day);
@@ -154,6 +155,7 @@ export class CaseEconomy {
         }
       }
       next.receipts.push({requestId,result});
+      // oxlint-disable-next-line no-await-in-loop -- finish the CAS before retrying against a new version
       if(await this.store.commit(next,loaded?.version??null))
         return {result:structuredClone(result),replayed:false};
     }

@@ -1,0 +1,16 @@
+# Native Alfred integration (staging)
+
+RC Crate is a feature of Alfred, not another Discord bot. Alfred is the existing bot; Albert the Dealer is the fictional RC Crate character. Albert appears in the embed author line. Discord messages are sent by Alfred, not a second bot. Commands are /case open, daily, balance, collection and odds. One open costs 50 RT; there are no batch openings. Public opening replies use the exact approved renderer and private balance, collection, odds and daily replies are ephemeral. One opening per member and at most two simultaneous openings across the process; rejected busy requests do not spend tokens.
+
+The staging script targets upstream e3c2cb3126818e5295705ba2288be0bb73f77acb and requires a clean checkout. It copies the validated engine, storage and renderer; it only adds TypeScript annotations to the shared catalog for Alfred's strict build. It adds an optional rcCrate channel configuration and lets Alfred's existing feature discovery find the Sapphire command. No upstream writes or live credentials.
+
+The dedicated compatibility workflow runs Alfred's own check and build, including DocumentDB tests, and exports a patch. Passing this is a prerequisite, not proof of live Discord delivery. The next step is a separate test guild with a test bot, then a reviewed upstream PR. A fork or maintainer-created branch will be required; this repository cannot deploy the production bot.
+
+Enable only in a test config:
+
+```yaml
+rcCrate:
+    channelId: '000000000000000000'
+```
+
+Omit the section to disable. Existing wallet state and features are not modified. The new feature uses its own collection, `research_case_players`, and preserves stable catalog IDs. No production state is copied from the local game.
