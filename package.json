@@ -14,7 +14,9 @@
     "test:browser": "npm run build && python tests/browser_smoke.py",
     "test:core": "node --test tests/core.test.mjs",
     "test:alfred": "node --disable-warning=ExperimentalWarning --test tests/alfred-renderer.test.ts",
-    "preview:alfred": "node scripts/render-alfred-preview.ts"
+    "preview:alfred": "node scripts/render-alfred-preview.ts",
+    "visualizer": "node scripts/serve-alfred-visualizer.ts",
+    "visualizer:build": "node scripts/build-alfred-visualizer.ts"
   },
   "repository": {
     "type": "git",

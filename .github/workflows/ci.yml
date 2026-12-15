@@ -20,6 +20,7 @@ jobs:
           name: research-case-standalone
           path: dist/index.html
   browser:
+    needs: alfred-renderer
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -41,6 +42,20 @@ jobs:
         with:
           name: gameplay-screenshot
           path: preview.png
+      - uses: actions/download-artifact@v4
+        with:
+          name: alfred-visualizer
+          path: dist/alfred-visualizer
+      - run: python tests/visualizer_browser.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - run: npm install --include=optional
+      - name: Test live all-card visualizer
+        run: |
+          npm run visualizer &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          RC_VISUALIZER_URL=http://127.0.0.1:4173/ python tests/visualizer_browser.py
   alfred-renderer:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -57,4 +72,10 @@ jobs:
         with:
           name: alfred-animation-previews
           path: renderer-previews/
+          if-no-files-found: error
+      - run: npm run visualizer:build -- renderer-previews
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alfred-visualizer
+          path: dist/alfred-visualizer/index.html
           if-no-files-found: error

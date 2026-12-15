@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add an interactive offline preview gallery and local all-card visualizer using actual Alfred-rendered attachments.
+
 - Import and adapt Alfred's actual AGPL-licensed renderer, preserving the upstream animation.
 - Share a stable-ID catalog and draw function between browser and server, with parity checks for all 464 cards.
 - Add server-side cryptographic random selection and real animated WebP regression tests.
