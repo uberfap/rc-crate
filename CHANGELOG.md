@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Implement isolated Research Token economy, atomic persistent collections and bounded interaction receipts; test concurrency and DocumentDB compatibility.
+
 - Add an interactive offline preview gallery and local all-card visualizer using actual Alfred-rendered attachments.
 
 - Import and adapt Alfred's actual AGPL-licensed renderer, preserving the upstream animation.

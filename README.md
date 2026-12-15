@@ -88,6 +88,10 @@ Open http://127.0.0.1:4173. Search by card, set or rarity, play/replay an openin
 
 To build the offline gallery yourself: `npm run visualizer:build`.
 
+## Community economy (backend)
+
+The Alfred-compatible backend implements free, non-redeemable Research Tokens: 500 starting RT, 100 RT claimable daily, one free opening per UTC day and 50 RT per further opening. Token debits and card awards are atomic; interaction receipts prevent duplicate awards during retries. See [economy design and tests](docs/economy.md). This backend is not yet enabled in Discord; the standalone preview tools do not change community inventories.
+
 ## Credits and license
 
 Special thanks to Xenorio and the [Alfred](https://github.com/ResearchCommunity/Alfred) contributors for the inspiration. Research Case is licensed under the [GNU Affero General Public License v3](LICENSE). See [NOTICE.md](NOTICE.md) for attribution and scope.
