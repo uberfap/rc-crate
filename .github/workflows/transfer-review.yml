@@ -1,0 +1,60 @@
+name: Review patch transfer verification
+on:
+  push:
+    branches: [transfer/maintainer-review]
+permissions:
+  contents: read
+jobs:
+  alfred-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: rc-crate
+      - uses: actions/checkout@v4
+        with:
+          repository: ResearchCommunity/Alfred
+          ref: e3c2cb3126818e5295705ba2288be0bb73f77acb
+          path: alfred
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - run: npm install -g corepack && corepack enable
+      - run: node rc-crate/scripts/stage-alfred.mjs alfred
+      - run: yarn install --immutable
+        working-directory: alfred
+      - run: yarn format && yarn config:schema
+        working-directory: alfred
+      # Same checks as upstream yarn check, with a larger CI timeout for animation tests.
+      - run: yarn typecheck && yarn lint && yarn format:check
+        working-directory: alfred
+      - run: yarn test --testTimeout=30000
+        working-directory: alfred
+      - run: yarn build
+        working-directory: alfred
+      - name: Emit exact staged blob contents for verified transfer
+        working-directory: alfred
+        run: |
+          git add src/features/rc-crate src/lib/config.ts config.example.yaml config.schema.json
+          python - <<'PY'
+          import base64, json, subprocess
+          from pathlib import Path
+          for file in subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().split('\0'):
+              if not file: continue
+              sha=subprocess.check_output(['git','rev-parse',':'+file]).decode().strip()
+              data=base64.b64encode(Path(file).read_bytes()).decode()
+              for i in range(0,len(data),3000):
+                  print('TRANSFER_BLOB '+json.dumps({'path':file,'sha':sha,'offset':i,'base64':data[i:i+3000]},separators=(',',':')))
+          PY
+      - name: Export reviewable integration patch
+        working-directory: alfred
+        run: |
+          git add src/features/rc-crate src/lib/config.ts config.example.yaml config.schema.json
+          git diff --cached --binary > ../rc-crate-native.patch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rc-crate-native-patch
+          path: rc-crate-native.patch
+          if-no-files-found: error
