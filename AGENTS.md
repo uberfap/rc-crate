@@ -1,8 +1,9 @@
-# Engineering instructions
+# RC Crate contributor instructions
 
-- Keep runtime dependency-free. Build from `src/` using `npm run build`; never edit generated `dist/` files.
-- Keep catalog IDs stable, retain save migrations, and test changes to random selection, preview isolation, and skip behavior.
-- Run `npm test` and the browser suite when possible; distinguish local checks from CI results and explain any skipped checks.
-- Use small, coherent commits, document behavior changes, and update the changelog for releases.
-- Preserve AGPL-3.0 licensing, source availability, and attribution to Xenorio and Alfred contributors. Do not commit private player state, tokens, private messages, or personal files.
-- This is a free fictional collection game; do not introduce real-money betting, redeemable prizes or real-world substance transactions.
+## Upstream credit (required)
+
+Always acknowledge Xenorio and the Alfred contributors when introducing RC Crate's Discord integration or describing changes to its Alfred-derived animation. The renderer is directly adapted from Alfred, not independently recreated. Link the original pinned source (`ResearchCommunity/Alfred`, `e3c2cb3126818e5295705ba2288be0bb73f77acb`, `src/features/chastity/spin-animation.ts`) and retain original copyright, provenance and AGPL notices. Explicitly thank Xenorio for the original work in relevant PR descriptions, release notes, README and integration documentation. Distinguish RC Crate additions from upstream implementation. See NOTICE.md for authoritative attribution. Never imply endorsement.
+
+## Engineering safeguards
+
+Preserve stable card IDs, the approved reveal design, and the documented economy. Keep private test utilities out of upstream integration. Do not claim validation that has not run. Use focused commits and validate changes before merging.
