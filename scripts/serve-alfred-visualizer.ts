@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Local-only preview development server. No database or game state.
+import { createServer } from 'node:http';
+import { CARDS, findCard } from '../src/alfred/engine.ts';
+import { renderPreview, visualizerPage } from '../src/visualizer/page.ts';
+const port=Number(process.env.PORT||4173);
+if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Invalid PORT');
+const hosts=new Set(['127.0.0.1:'+port,'localhost:'+port]);
+const html=await visualizerPage({mode:'live',cards:CARDS});
+let busy=false;
+const server=createServer(async(req,res)=>{
+  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
+  const json=(code:number,data:unknown)=>{res.writeHead(code,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(data))};
+  const host=req.headers.host||'';
+  if(!hosts.has(host)){json(403,{error:'Localhost only'});return;}
+  const url=new URL(req.url||'/','http://'+host);
+  if(req.method==='GET'&&url.pathname==='/'){
+    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html);return;
+  }
+  if(req.method!=='POST'||url.pathname!=='/api/preview'){json(404,{error:'Not found'});return;}
+  if(req.headers.origin!=='http://'+host||req.headers['x-research-preview']!=='1'){
+    json(403,{error:'Same-origin preview requests only'});return;
+  }
+  const raw=url.searchParams.get('id')||'';
+  const card=/^\d{1,6}$/.test(raw)?findCard(Number(raw)):undefined;
+  if(!card){json(400,{error:'Unknown card'});return;}
+  if(busy){json(429,{error:'Another preview is rendering; retry shortly'});return;}
+  busy=true;
+  try{json(200,await renderPreview(card))}
+  catch(error){console.error('Render failed',error);json(500,{error:'Preview render failed'})}
+  finally{busy=false}
+});
+server.listen(port,'127.0.0.1',()=>console.log('Alfred visualizer: http://127.0.0.1:'+port));

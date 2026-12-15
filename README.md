@@ -73,6 +73,21 @@ npm run preview:alfred -- MDPV  # generate one specific preview (no inventory ch
 
 See [Alfred integration notes](docs/alfred-integration.md) for the adapter and provenance. The filler strip is decorative, including Alfred's original cosmetic near-miss placement; it is not a sequence of real draws and cannot change an awarded card.
 
+### Interactive animation visualizer
+
+Open the **alfred-visualizer** artifact from a successful [CI run](https://github.com/uberfap/research-case/actions/workflows/ci.yml) and extract `index.html`. The self-contained HTML plays the actual rendered WebPs for six curated cards, including MDPV, offline; no install or server is required.
+
+For any of the 464 cards, use the local live renderer:
+
+```sh
+npm install --include=optional
+npm run visualizer
+```
+
+Open http://127.0.0.1:4173. Search by card, set or rarity, play/replay an opening, reveal the final frame, and save the actual attachment. The local server binds only to loopback and allows one preview render at a time. This is a development tool; it does not draw or award cards.
+
+To build the offline gallery yourself: `npm run visualizer:build`.
+
 ## Credits and license
 
 Special thanks to Xenorio and the [Alfred](https://github.com/ResearchCommunity/Alfred) contributors for the inspiration. Research Case is licensed under the [GNU Affero General Public License v3](LICENSE). See [NOTICE.md](NOTICE.md) for attribution and scope.
