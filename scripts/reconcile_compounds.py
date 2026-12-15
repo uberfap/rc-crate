@@ -22,8 +22,12 @@ def spelling_key(value):
 
 
 def read_csv(path):
-    with path.open(encoding="utf-8-sig", newline="") as stream:
-        return list(csv.DictReader(stream))
+    previous = csv.field_size_limit(8 * 1024 * 1024)
+    try:
+        with path.open(encoding="utf-8-sig", newline="") as stream:
+            return list(csv.DictReader(stream))
+    finally:
+        csv.field_size_limit(previous)
 
 
 def reconcile(cards, compounds, identities, aliases, flagged, synonyms, name_review):

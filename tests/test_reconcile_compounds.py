@@ -1,8 +1,10 @@
 import sys
+import tempfile
+import csv
 import unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from reconcile_compounds import reconcile, spelling_key
+from reconcile_compounds import reconcile, spelling_key, read_csv
 
 class ReconciliationTests(unittest.TestCase):
     def setUp(self):
@@ -44,6 +46,13 @@ class ReconciliationTests(unittest.TestCase):
         self.review = [{"catalogue_name": "Reference", "pubchem_cid": "123",
                         "additional_candidates": "Alias"}]
         self.assertEqual(self.result()["counts"], {"alias_lead": 1})
+    def test_large_cached_synonym_field(self):
+        previous = csv.field_size_limit()
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'large.csv'
+            path.write_text('name,detail\nExample,' + 'x' * 200000 + '\n', encoding='utf-8')
+            self.assertEqual(len(read_csv(path)[0]['detail']), 200000)
+        self.assertEqual(csv.field_size_limit(), previous)
     def test_exact_and_normalized_separate(self):
         self.cards = [{"id": 2, "name": "Reference"}]
         self.assertEqual(self.result()["counts"], {"exact_name": 1})
