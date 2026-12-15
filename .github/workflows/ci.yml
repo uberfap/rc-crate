@@ -51,3 +51,10 @@ jobs:
           node-version: '26'
       - run: npm install --include=optional
       - run: npm run test:alfred
+        env:
+          RC_RENDER_ARTIFACTS: renderer-previews
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alfred-animation-previews
+          path: renderer-previews/
+          if-no-files-found: error

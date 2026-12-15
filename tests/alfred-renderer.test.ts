@@ -3,6 +3,8 @@
 import sharp from 'sharp';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { CARDS, DEFAULT_WHEEL, drawCase, findCard, TIERS } from '../src/alfred/engine.ts';
 import { renderSpin, SPIN_SECONDS } from '../src/alfred/spin-animation.ts';
 
@@ -38,7 +40,17 @@ test('upstream animation timings and WebP/PNG output for all five tiers', {timeo
       assert.equal(spin.result.name,'spin.png');assert.equal(result.width,640);assert.equal(result.height,190);
     }
     assert(spin.animation.length<8*1024*1024,'conservative attachment size budget');
-    console.log(tier.tier,roll.name,spin.durationMs+'ms',spin.animation.length+' bytes',Math.round(performance.now()-start)+'ms render');
+    const renderMs=Math.round(performance.now()-start);
+    console.log(tier.tier,roll.name,spin.durationMs+'ms',spin.animation.length+' bytes',renderMs+'ms render');
+    const output=process.env.RC_RENDER_ARTIFACTS;
+    if(output){
+      await mkdir(output,{recursive:true});
+      await writeFile(join(output,tier.tier+'-opening.webp'),spin.animation);
+      await writeFile(join(output,tier.tier+'-result.'+spin.result.name.split('.').at(-1)),spin.result.data);
+      await writeFile(join(output,tier.tier+'.json'),JSON.stringify({
+        card:roll,durationMs:spin.durationMs,animationBytes:spin.animation.length,renderMs,
+      },null,2)+'\n');
+    }
   }
 });
 test('renderer rejects wrong winner ID or tier',async()=>{

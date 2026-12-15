@@ -68,6 +68,7 @@ Research Case now contains the actual [Alfred case-opening renderer](https://git
 # Node 26, matching Alfred
 npm install --include=optional
 npm run test:alfred
+npm run preview:alfred -- MDPV  # generate one specific preview (no inventory changes)
 ```
 
 See [Alfred integration notes](docs/alfred-integration.md) for the adapter and provenance. The filler strip is decorative, including Alfred's original cosmetic near-miss placement; it is not a sequence of real draws and cannot change an awarded card.

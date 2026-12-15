@@ -29,3 +29,9 @@ const image = await renderSpin(DEFAULT_WHEEL, result);
 4. Test with a separate bot and guild, then submit an upstream PR for Xenorio's review.
 
 Do not reuse Alfred's existing wallet or game state; this feature is independent. No production credentials are needed. Do not copy the prototype's local player state into a Discord inventory.
+
+## Inspecting real animations
+
+On Node 26, run `npm install --include=optional` and `npm run preview:alfred -- MDPV` (or `--all-tiers`). The output directory is `dist/alfred-previews/`. Open the WebP in a browser to see the actual animation. The command renders a known outcome, never awards a card, and has no Discord or database dependency.
+
+CI runs the same renderer for all five tiers and publishes the opening, result image and measured metadata in the `alfred-animation-previews` artifact.

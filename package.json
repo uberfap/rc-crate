@@ -13,7 +13,8 @@
     "test": "npm run build && node tests/game.test.cjs && npm run test:core",
     "test:browser": "npm run build && python tests/browser_smoke.py",
     "test:core": "node --test tests/core.test.mjs",
-    "test:alfred": "node --disable-warning=ExperimentalWarning --test tests/alfred-renderer.test.ts"
+    "test:alfred": "node --disable-warning=ExperimentalWarning --test tests/alfred-renderer.test.ts",
+    "preview:alfred": "node scripts/render-alfred-preview.ts"
   },
   "repository": {
     "type": "git",
