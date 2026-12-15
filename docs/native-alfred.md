@@ -18,3 +18,7 @@ Omit the section to disable. Existing wallet state and features are not modified
 Public opening and reveal messages use Alfred's Components V2 container and media gallery, with the original 640 × 190 renderer. Legacy embeds are retained for private informational replies. Discord controls the exact displayed width; no image resampling or changes to the game rules are introduced.
 
 The final reveal is dedicated static 640 × 190 collectible artwork, not the landed strip. It shows only the awarded card. The existing animated reel and its original celebration remain unchanged; the upstream final glint is retained as a fallback if artwork rendering fails. The local game and visualizer use the same presentation. Duplicate and new-card status remains in the message text, not the artwork.
+
+## Private Discord playtest — 2026-12-15
+
+The project owner reported a successful live opening and confirmed all five follow-up checks: correct remaining RT, previously collected cards retained, correct rarity probabilities, duplicate daily allowance denied, and balance and collection preserved across a bot restart. These are manual playtest results, not automated Discord end-to-end tests. The screenshot of the first opening also motivated the wide Components V2 layout and dedicated reward artwork. Further visual polish and a live multi-user concurrency check remain outstanding. No production Alfred deployment has taken place.
