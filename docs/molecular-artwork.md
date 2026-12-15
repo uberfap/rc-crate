@@ -18,3 +18,7 @@ Source: https://github.com/uberfap/compounds/tree/8e8d360462ba7051139b710493ae9c
 ## Catalogue-wide render check
 
 `node scripts/preview-molecule-catalogue.ts` uses the real reward renderer for every stable card ID (including text fallbacks), checks PNG dimensions, and exports a family contact sheet and coverage report. This does not open a crate or change a player's inventory.
+
+## Live visualizer, offline comparison and local game
+
+With the generated manifest, set `RC_MOLECULE_ARTWORK=molecule-artwork.json` (PowerShell: `$env:RC_MOLECULE_ARTWORK = 'molecule-artwork.json'`) and run `npm run visualizer`. Browse all 464 cards, filter available/missing artwork, switch original and molecular styles, play actual WebP previews and save the result. `npm run visualizer:build` creates an offline comparison gallery with representative cards from every family. `npm run play` optionally uses the same manifest in the local test game. No changes to the production Discord command. With no environment variable, the original visualizer and local game remain unchanged.

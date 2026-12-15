@@ -5,6 +5,11 @@ on:
       - scripts/build_molecule_artwork.py
       - scripts/render-alfred-preview.ts
       - scripts/preview-molecule-catalogue.ts
+      - scripts/serve-alfred-visualizer.ts
+      - scripts/build-alfred-visualizer.ts
+      - scripts/serve-game.ts
+      - src/visualizer/**
+      - tests/molecular_visualizer_browser.py
       - src/alfred/molecule-art.ts
       - src/alfred/spin-animation.ts
       - src/alfred/reward-card.ts
@@ -43,6 +48,16 @@ jobs:
           RC_MOLECULE_ARTWORK=molecule-artwork.json npm run preview:alfred -- Caffeine
       - name: Validate every catalogue reveal and export family overview
         run: node scripts/preview-molecule-catalogue.ts
+      - name: Build offline molecular comparison gallery
+        run: RC_MOLECULE_ARTWORK=molecule-artwork.json RC_VISUALIZER_OUTPUT=dist/molecular-visualizer npm run visualizer:build
+      - run: pip install -r requirements-dev.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/molecular_visualizer_browser.py
+      - name: Test live artwork visualizer
+        run: |
+          RC_MOLECULE_ARTWORK=molecule-artwork.json npm run visualizer &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          RC_VISUALIZER_URL=http://127.0.0.1:4173/ python tests/molecular_visualizer_browser.py
       - uses: actions/upload-artifact@v4
         with:
           name: molecular-artwork-prototype
@@ -50,6 +65,7 @@ jobs:
             molecule-artwork.json
             dist/alfred-previews/
             dist/molecular-catalogue/
+            dist/molecular-visualizer/index.html
             NOTICE.md
             docs/molecular-artwork.md
           if-no-files-found: error

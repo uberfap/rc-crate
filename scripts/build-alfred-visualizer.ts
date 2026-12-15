@@ -5,12 +5,22 @@ import { join } from 'node:path';
 import { CARDS, DEFAULT_WHEEL } from '../src/alfred/engine.ts';
 import { renderPreview, visualizerPage, type Preview } from '../src/visualizer/page.ts';
 
+import { loadPreviewArtwork } from '../src/visualizer/artwork.ts';
+const artwork=await loadPreviewArtwork();
 const sampleDir=process.argv[2];
 const examples=[...DEFAULT_WHEEL.map(t=>t.outcomes[0]!),CARDS.find(c=>c.name==='MDPV')!];
+if(artwork){
+  const familySamples=new Map<string,(typeof CARDS)[number]>();
+  for(const card of CARDS)if(artwork.has(card.id)&&!familySamples.has(card.set))familySamples.set(card.set,card);
+  for(const card of familySamples.values())if(!examples.some(c=>c.id===card.id))examples.push(card);
+  const caffeine=CARDS.find(c=>c.name==='Caffeine');
+  if(caffeine&&!examples.some(c=>c.id===caffeine.id))examples.push(caffeine);
+}
 const previews:Preview[]=[];
+const molecularPreviews:Preview[]=[];
 for(const card of examples){
   // CI already generated and verified these five representative files. Reuse exact bytes.
-  if(sampleDir&&card.name!=='MDPV'){
+  if(sampleDir&&DEFAULT_WHEEL.some(t=>t.outcomes[0]?.id===card.id)){
     const stem=join(sampleDir,card.tier);
     const meta=JSON.parse(await readFile(stem+'.json','utf8'));
     if(meta.card.id!==card.id||meta.card.name!==card.name||meta.card.tier!==card.tier)throw Error('CI sample identity mismatch');
@@ -21,9 +31,10 @@ for(const card of examples){
     previews.push({card,durationMs:meta.durationMs,animationBytes:opening.length,renderMs:meta.renderMs,
       opening:opening.toString('base64'),reveal:reveal.toString('base64'),revealMime:mime});
   }else previews.push(await renderPreview(card));
+  if(artwork?.has(card.id))molecularPreviews.push(await renderPreview(card,artwork));
   console.log('Prepared',card.tier,card.name);
 }
-const output='dist/alfred-visualizer';
+const output=process.env.RC_VISUALIZER_OUTPUT??'dist/alfred-visualizer';
 await mkdir(output,{recursive:true});
-await writeFile(join(output,'index.html'),await visualizerPage({mode:'offline',cards:examples,previews}));
-console.log('Open dist/alfred-visualizer/index.html directly in a browser.');
+await writeFile(join(output,'index.html'),await visualizerPage({mode:'offline',cards:examples,previews,molecularPreviews,artworkAvailable:artwork!==undefined,artworkIds:examples.filter(c=>artwork?.has(c.id)).map(c=>c.id)}));
+console.log('Open '+join(output,'index.html')+' directly in a browser.');
