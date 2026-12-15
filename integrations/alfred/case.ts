@@ -55,7 +55,7 @@ export class CaseCommand extends Command {
 			// Never debit before Discord acknowledges the interaction.
 			await interaction.deferReply(sub === 'open' ? {} : { flags: MessageFlags.Ephemeral });
 		} catch (error) {
-			active.delete(key);
+			if (sub === 'open') active.delete(key);
 			pino.warn({err:error}, 'RC Crate acknowledgement failed; action not started');
 			return;
 		}
