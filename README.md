@@ -60,6 +60,19 @@ dist/      Generated standalone file (not tracked)
 
 See [architecture](docs/architecture.md), [deployment](docs/deployment.md) and [contributing](CONTRIBUTING.md). GitHub Pages deployment is available after configuring Pages to use GitHub Actions.
 
+## Alfred-compatible renderer
+
+Research Case now contains the actual [Alfred case-opening renderer](https://github.com/ResearchCommunity/Alfred/blob/e3c2cb3126818e5295705ba2288be0bb73f77acb/src/features/chastity/spin-animation.ts), adapted for the shared Series 02 catalog. It generates 640 × 190 animated WebP attachments using Sharp, with the upstream five-second roll, celebration and glint. The browser remains dependency-free and retains its current interactive animation. The server renderer is an optional development path and is not yet a deployed Discord feature.
+
+```sh
+# Node 26, matching Alfred
+npm install --include=optional
+npm run test:alfred
+npm run preview:alfred -- MDPV  # generate one specific preview (no inventory changes)
+```
+
+See [Alfred integration notes](docs/alfred-integration.md) for the adapter and provenance. The filler strip is decorative, including Alfred's original cosmetic near-miss placement; it is not a sequence of real draws and cannot change an awarded card.
+
 ## Credits and license
 
 Special thanks to Xenorio and the [Alfred](https://github.com/ResearchCommunity/Alfred) contributors for the inspiration. Research Case is licensed under the [GNU Affero General Public License v3](LICENSE). See [NOTICE.md](NOTICE.md) for attribution and scope.
