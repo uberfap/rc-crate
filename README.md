@@ -10,6 +10,10 @@ Formerly Research Case. Built for the Research Community; the planned Discord co
 
 RC Crate brings the visual style of a case-opening reel to a digital collection of chemical identifiers. Open free virtual cases, discover cards from twelve sets, browse your collection, and preview procedural crystal artwork. No purchases, real-world prizes, or accounts are involved.
 
+## Acknowledgments
+
+**Special thanks to [Xenorio](https://github.com/xenorio) and the [Alfred contributors](https://github.com/ResearchCommunity/Alfred).** RC Crate's Discord opening animation is directly adapted from [Alfred's original `spin-animation.ts`](https://github.com/ResearchCommunity/Alfred/blob/e3c2cb3126818e5295705ba2288be0bb73f77acb/src/features/chastity/spin-animation.ts), not merely inspired by it. Thank you for creating such an excellent renderer and making it available as open-source software. RC Crate builds on that work while adding its own catalogue, collection system, virtual-token economy and reward presentation. Original attribution and AGPL licensing are preserved.
+
 ## Getting started
 
 Requires Node.js 22 or later. No npm dependencies need to be installed.
@@ -100,6 +104,6 @@ Requires Node 26. Run `npm install --include=optional` and `npm run play`, then 
 
 ## Credits and license
 
-Special thanks to Xenorio and the [Alfred](https://github.com/ResearchCommunity/Alfred) contributors for the inspiration. RC Crate is licensed under the [GNU Affero General Public License v3](LICENSE). See [NOTICE.md](NOTICE.md) for attribution and scope.
+The Discord renderer is derived directly from Alfred's code, with gratitude to Xenorio and its contributors. RC Crate is licensed under the [GNU Affero General Public License v3](LICENSE). See [NOTICE.md](NOTICE.md) for attribution and scope.
 
 This is a fictional collection game, not a chemical database or medical resource. Card rarity does not describe chemical potency, safety, prevalence or value. References are external and have not been independently audited. No money or real-world substances are exchanged.
