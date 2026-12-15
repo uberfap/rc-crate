@@ -2,7 +2,7 @@
 // Dedicated collectible artwork. The original Alfred reel remains unchanged.
 import sharp from 'sharp';
 import { CARDS, DEFAULT_WHEEL, TIERS, type Card, type Tier } from './engine.ts';
-import { renderSpin, type RenderedSpin } from './spin-animation.ts';
+import { renderSpin, type ReelStyle, type RenderedSpin } from './spin-animation.ts';
 import { moleculeSvg, type MoleculeArtwork } from './molecule-art.ts';
 
 const COLORS: Record<Tier, string> = {
@@ -80,8 +80,8 @@ export async function renderRewardCard(card: Card, artwork?: MoleculeArtwork): P
 	return { name: 'card.png', data: await sharp(Buffer.from(rewardSvg(card, artwork))).png().toBuffer() };
 }
 
-export async function renderCaseOpening(card: Card, artwork?: MoleculeArtwork): Promise<RenderedSpin> {
-	const spin = await renderSpin(DEFAULT_WHEEL, card, Math.random, artwork);
+export async function renderCaseOpening(card: Card, artwork?: MoleculeArtwork, style: ReelStyle = 'molecular'): Promise<RenderedSpin> {
+	const spin = await renderSpin(DEFAULT_WHEEL, card, Math.random, artwork, style);
 	try {
 		return { ...spin, result: await renderRewardCard(card, artwork) };
 	} catch {

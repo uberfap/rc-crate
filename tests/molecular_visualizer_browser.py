@@ -12,6 +12,8 @@ with sync_playwright() as p:
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto(url or (root / "dist/molecular-visualizer/index.html").as_uri())
     assert page.locator("#artworkControls").is_visible()
+    assert page.locator("#artworkStyle").input_value() == "symbols"
+    assert "Family symbol" in page.locator("#artworkStatus").inner_text()
     page.locator("#search").fill("Caffeine")
     assert page.locator("#cards option").count() == 1
     page.locator("#artworkStyle").select_option("molecular")

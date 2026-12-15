@@ -27,11 +27,11 @@ const server=createServer(async(req,res)=>{
   const card=/^\d{1,6}$/.test(raw)?findCard(Number(raw)):undefined;
   if(!card){json(400,{error:'Unknown card'});return;}
   const style=url.searchParams.get('style')??'original';
-  if(style!=='original'&&style!=='molecular'){json(400,{error:'Unknown preview style'});return;}
+  if(style!=='original'&&style!=='molecular'&&style!=='symbols'){json(400,{error:'Unknown preview style'});return;}
   if(style==='molecular'&&!artwork){json(400,{error:'No artwork manifest loaded'});return;}
   if(busy){json(429,{error:'Another preview is rendering; retry shortly'});return;}
   busy=true;
-  try{json(200,await renderPreview(card,style==='molecular'?artwork:undefined))}
+  try{json(200,await renderPreview(card,style==='original'?undefined:artwork,style))}
   catch(error){console.error('Render failed',error);json(500,{error:'Preview render failed'})}
   finally{busy=false}
 });

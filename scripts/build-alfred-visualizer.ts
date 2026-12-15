@@ -18,6 +18,7 @@ if(artwork){
 }
 const previews:Preview[]=[];
 const molecularPreviews:Preview[]=[];
+const symbolPreviews:Preview[]=[];
 for(const card of examples){
   // CI already generated and verified these five representative files. Reuse exact bytes.
   if(sampleDir&&DEFAULT_WHEEL.some(t=>t.outcomes[0]?.id===card.id)){
@@ -31,10 +32,11 @@ for(const card of examples){
     previews.push({card,durationMs:meta.durationMs,animationBytes:opening.length,renderMs:meta.renderMs,
       opening:opening.toString('base64'),reveal:reveal.toString('base64'),revealMime:mime});
   }else previews.push(await renderPreview(card));
-  if(artwork?.has(card.id))molecularPreviews.push(await renderPreview(card,artwork));
+  if(artwork?.has(card.id))molecularPreviews.push(await renderPreview(card,artwork,'molecular'));
+  symbolPreviews.push(await renderPreview(card,artwork,'symbols'));
   console.log('Prepared',card.tier,card.name);
 }
 const output=process.env.RC_VISUALIZER_OUTPUT??'dist/alfred-visualizer';
 await mkdir(output,{recursive:true});
-await writeFile(join(output,'index.html'),await visualizerPage({mode:'offline',cards:examples,previews,molecularPreviews,artworkAvailable:artwork!==undefined,artworkIds:examples.filter(c=>artwork?.has(c.id)).map(c=>c.id)}));
+await writeFile(join(output,'index.html'),await visualizerPage({mode:'offline',cards:examples,previews,molecularPreviews,symbolPreviews,artworkAvailable:artwork!==undefined,artworkIds:examples.filter(c=>artwork?.has(c.id)).map(c=>c.id)}));
 console.log('Open '+join(output,'index.html')+' directly in a browser.');

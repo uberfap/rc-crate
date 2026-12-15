@@ -74,6 +74,7 @@ jobs:
         with:
           node-version: '26'
       - run: npm install --include=optional
+      - run: node --test tests/family-symbol.test.ts
       - run: npm run test:alfred
         env:
           RC_RENDER_ARTIFACTS: renderer-previews

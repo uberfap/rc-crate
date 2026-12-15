@@ -22,3 +22,7 @@ Source: https://github.com/uberfap/compounds/tree/8e8d360462ba7051139b710493ae9c
 ## Live visualizer, offline comparison and local game
 
 With the generated manifest, set `RC_MOLECULE_ARTWORK=molecule-artwork.json` (PowerShell: `$env:RC_MOLECULE_ARTWORK = 'molecule-artwork.json'`) and run `npm run visualizer`. Browse all 464 cards, filter available/missing artwork, switch original and molecular styles, play actual WebP previews and save the result. `npm run visualizer:build` creates an offline comparison gallery with representative cards from every family. `npm run play` optionally uses the same manifest in the local test game. No changes to the production Discord command. With no environment variable, the original visualizer and local game remain unchanged.
+
+## Family symbol reel
+
+Twelve original abstract geometric symbols provide a consistent central icon for every card, without requiring any external assets or molecular manifest. This is the default in the visualizer, with original and molecular reel styles available for comparison. A loaded molecular manifest is used for the final reveal in symbol mode. Production Discord defaults remain unchanged. Thanks to Xenorio for the original Alfred renderer and the icon suggestion.
