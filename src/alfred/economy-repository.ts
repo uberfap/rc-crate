@@ -5,7 +5,8 @@ import type { PlayerState, Store } from './economy.ts';
 
 export const COLLECTION = 'research_case_players';
 export class DocumentPlayerStore implements Store {
-  constructor(private readonly db: Db) {}
+  private readonly db: Db;
+  constructor(db: Db) {this.db=db;}
   private get players(){return this.db.collection<PlayerState>(COLLECTION);}
   load(id: string): Promise<PlayerState|null> {return this.players.findOne({_id:id});}
   async commit(next: PlayerState, expectedVersion: number|null): Promise<boolean> {

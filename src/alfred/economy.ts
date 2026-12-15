@@ -34,8 +34,10 @@ export interface Store {
 }
 export type ActionReply = { result: Result; replayed: boolean };
 export class EconomyError extends Error {
-  constructor(public readonly code: 'invalid-id' | 'expired' | 'future' | 'request-conflict' | 'busy' | 'overflow' | 'invalid-state', message: string) {
+  readonly code: 'invalid-id' | 'expired' | 'future' | 'request-conflict' | 'busy' | 'overflow' | 'invalid-state';
+  constructor(code: EconomyError['code'], message: string) {
     super(message);
+    this.code=code;
     this.name = 'EconomyError';
   }
 }
@@ -84,9 +86,12 @@ function assertState(s: PlayerState, id: string): void {
  * A successful commit changes balance, inventory, daily markers and receipt together.
  */
 export class CaseEconomy {
-  constructor(private readonly store: Store,
-    private readonly clock: () => number = Date.now,
-    private readonly draw: () => Card = drawCase) {}
+  private readonly store: Store;
+  private readonly clock: () => number;
+  private readonly draw: () => Card;
+  constructor(store: Store, clock: () => number = Date.now, draw: () => Card = drawCase) {
+    this.store=store;this.clock=clock;this.draw=draw;
+  }
 
   async view(player: Player) {
     const id=playerKey(player);
