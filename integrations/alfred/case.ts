@@ -17,7 +17,9 @@ import {
 import { setTimeout } from 'node:timers/promises';
 import { CaseEconomy, RULES } from '../economy.ts';
 import { DocumentPlayerStore } from '../economy-repository.ts';
-import { CARDS, type Tier } from '../engine.ts';
+import { CARDS, TIERS, type Tier } from '../engine.ts';
+import { collectionPage, FAMILIES, PAGE_SIZE, type CollectionFilter } from '../collection.ts';
+import { OpeningGate } from '../opening-gate.ts';
 import { PlaySession } from '../play-session.ts';
 import { renderCaseOpening } from '../reward-card.ts';
 
@@ -28,9 +30,7 @@ const COLORS: Record<Tier, number> = {
 	epic: 0xff6abe,
 	legendary: 0xf7d04a,
 };
-const active = new Set<string>();
-const MAX_OPENINGS = 2;
-const PAGE_SIZE = 12;
+const openingGate = new OpeningGate(2);
 const title = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const embed = (heading: string, description: string, color = 0x8b5cf6): APIEmbed => ({
 	author: { name: 'Albert the Dealer' },
@@ -86,6 +86,12 @@ export class CaseCommand extends Command {
 								.setMinValue(1)
 								.setMaxValue(Math.ceil(CARDS.length / PAGE_SIZE)),
 						),
+						.addStringOption((o) => o.setName('family').setDescription('Filter by family')
+							.addChoices(...FAMILIES.map((family) => ({ name: family, value: family }))))
+						.addStringOption((o) => o.setName('rarity').setDescription('Filter by rarity')
+							.addChoices(...TIERS.map((tier) => ({ name: title(tier), value: tier }))))
+						.addStringOption((o) => o.setName('scope').setDescription('Owned, missing or complete catalogue')
+							.addChoices({name:'Owned',value:'owned'},{name:'Missing',value:'missing'},{name:'All',value:'all'}))
 				),
 		);
 	}
@@ -102,19 +108,19 @@ export class CaseCommand extends Command {
 		const sub = interaction.options.getSubcommand();
 		const player = { guildId: interaction.guildId, userId: interaction.user.id };
 		const key = player.guildId + ':' + player.userId;
-		if (sub === 'open' && (active.has(key) || active.size >= MAX_OPENINGS)) {
+		const releaseOpening = sub === 'open' ? openingGate.acquire(key) : undefined;
+		if (sub === 'open' && !releaseOpening) {
 			await interaction.reply({
 				content: 'An opening is already in progress or the dealer is busy. No RT was spent.',
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
 		}
-		if (sub === 'open') active.add(key);
 		try {
 			// Never debit before Discord acknowledges the interaction.
 			await interaction.deferReply(sub === 'open' ? {} : { flags: MessageFlags.Ephemeral });
 		} catch (error) {
-			if (sub === 'open') active.delete(key);
+			releaseOpening?.();
 			pino.warn({ err: error }, 'RC Crate acknowledgement failed; action not started');
 			return;
 		}
@@ -180,19 +186,20 @@ export class CaseCommand extends Command {
 					});
 					return;
 				}
-				const owned = CARDS.filter((c) => view.copies[c.id]).toSorted((a, b) => a.name.localeCompare(b.name));
-				const pages = Math.max(1, Math.ceil(owned.length / PAGE_SIZE));
-				const page = Math.min(interaction.options.getInteger('page') ?? 1, pages);
-				const lines = owned
-					.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
-					.map((c) => '**' + c.name + '** · ' + title(c.tier) + ' · ×' + view.copies[c.id]);
+				const family = interaction.options.getString('family') ?? undefined;
+				const tier = (interaction.options.getString('rarity') ?? undefined) as Tier | undefined;
+				const scope = (interaction.options.getString('scope') ?? undefined) as CollectionFilter['scope'];
+				const result = collectionPage(view.copies, { family, tier, scope, page: interaction.options.getInteger('page') ?? 1 });
+				const filters = [family && escapeMarkdown(family), tier && title(tier), title(result.scope)].filter(Boolean).join(' · ');
+				const lines = result.items.map(({card, copies}) =>
+					'\x60' + String(card.id + 1).padStart(3, '0') + '\x60 **' + escapeMarkdown(card.name) + '** · ' +
+					title(card.tier) + ' · ' + (copies ? '×' + copies : 'Not collected'));
 				await interaction.editReply({
-					embeds: [
-						embed(
-							'Collection · ' + view.distinct + ' / ' + CARDS.length,
-							(lines.join('\n') || 'No cards collected yet.') + '\n\nPage ' + page + ' / ' + pages,
-						),
-					],
+					embeds: [embed(
+						'Collection · ' + result.owned + ' / ' + result.possible,
+						filters + '\n' + result.copies + ' copies in selection · ' + result.total + ' matching cards\n\n' +
+						(lines.join('\n') || 'No cards match this selection.') + '\n\nPage ' + result.page + ' / ' + result.pages
+					)],
 				});
 				return;
 			}
@@ -272,7 +279,7 @@ export class CaseCommand extends Command {
 				pino.warn({ err: deliveryError }, 'RC Crate error reply failed');
 			}
 		} finally {
-			if (sub === 'open') active.delete(key);
+			releaseOpening?.();
 		}
 	}
 }
