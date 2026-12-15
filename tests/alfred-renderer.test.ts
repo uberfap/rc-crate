@@ -8,8 +8,13 @@ import { join } from 'node:path';
 import { CARDS, DEFAULT_WHEEL, drawCase, findCard, TIERS } from '../src/alfred/engine.ts';
 import { renderSpin, SPIN_SECONDS } from '../src/alfred/spin-animation.ts';
 
-import { renderRewardCard, rewardSvg } from '../src/alfred/reward-card.ts';
+import { crystalArt, renderRewardCard, rewardSvg } from '../src/alfred/reward-card.ts';
 
+test('abstract collectible art is deterministic and distinct for every stable ID', ()=>{
+  const art=CARDS.map(card=>crystalArt(card.id,'#8b98ad'));
+  assert.equal(new Set(art).size,CARDS.length);
+  for(const [i,card] of CARDS.entries())assert.equal(crystalArt(card.id,'#8b98ad'),art[i]);
+});
 test('dedicated reward artwork covers every card and renders all tiers', async()=>{
   for(const card of CARDS){
     const svg=rewardSvg(card);
