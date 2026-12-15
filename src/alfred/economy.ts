@@ -2,7 +2,7 @@
 // Free virtual Research Tokens. No connection to Alfred's other wallets.
 import { drawCase, findCard, type Card } from './engine.ts';
 
-export const RULES = Object.freeze({ startingBalance: 500, dailyAllowance: 100, openingCost: 50 });
+export const RULES = Object.freeze({ startingBalance: 500, dailyAllowance: 500, openingCost: 50 });
 export const RECEIPT_WINDOW_MS = 24 * 60 * 60 * 1000;
 const FUTURE_TOLERANCE_MS = 5 * 60 * 1000;
 const MAX_RECEIPTS = 512;
@@ -14,7 +14,7 @@ export type Action = 'daily' | 'open';
 export type Result =
   | { kind: 'daily'; ok: true; granted: number; balance: number }
   | { kind: 'daily'; ok: false; reason: 'already-claimed'; balance: number }
-  | { kind: 'open'; ok: true; card: Card; cost: number; free: boolean; copies: number; balance: number }
+  | { kind: 'open'; ok: true; card: Card; cost: number; copies: number; balance: number }
   | { kind: 'open'; ok: false; reason: 'insufficient-tokens'; balance: number };
 export type Receipt = { requestId: string; result: Result };
 export interface PlayerState {
@@ -23,8 +23,7 @@ export interface PlayerState {
   version: number;
   balance: number;
   copies: Record<string, number>;
-  lastClaimDay: string | null;
-  lastFreeDay: string | null;
+  lastClaimDay: string;
   receipts: Receipt[];
 }
 export interface Store {
@@ -57,17 +56,17 @@ function checked(value: number): number {
   if (!Number.isSafeInteger(value) || value < 0) throw new EconomyError('overflow', 'Invalid economy integer');
   return value;
 }
-function initial(id: string): PlayerState {
+function initial(id: string, day: string): PlayerState {
   return { _id:id, schemaVersion:1, version:0, balance:RULES.startingBalance,
-    copies:{}, lastClaimDay:null, lastFreeDay:null, receipts:[] };
+    copies:{}, lastClaimDay:day, receipts:[] };
 }
 function today(now: number): string { return new Date(now).toISOString().slice(0,10); }
-function canClaim(last: string | null, day: string): boolean { return last === null || last < day; }
+function canClaim(last: string, day: string): boolean { return last < day; }
 function assertState(s: PlayerState, id: string): void {
   if(s._id!==id || s.schemaVersion!==1 || !Number.isSafeInteger(s.version) || s.version<0 ||
     !Number.isSafeInteger(s.balance) || s.balance<0 || !s.copies || typeof s.copies!=='object' ||
     Array.isArray(s.copies) || !Array.isArray(s.receipts) || s.receipts.length>MAX_RECEIPTS ||
-    ![s.lastClaimDay,s.lastFreeDay].every(d=>d===null||typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)))
+    typeof s.lastClaimDay!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(s.lastClaimDay))
     throw new EconomyError('invalid-state','Unsupported or damaged player state');
   for(const [key,n] of Object.entries(s.copies))
     if(!/^\d+$/.test(key)||String(Number(key))!==key||!findCard(Number(key))||!Number.isSafeInteger(n)||n<=0)
@@ -95,11 +94,16 @@ export class CaseEconomy {
 
   async view(player: Player) {
     const id=playerKey(player);
-    const s=await this.store.load(id)??initial(id);
-    assertState(s,id);
     const day=today(this.clock());
+    let s=await this.store.load(id);
+    if(!s){
+      const created=initial(id,day);
+      s=await this.store.commit(created,null)?created:await this.store.load(id);
+      if(!s)throw new EconomyError('busy','Player initialization raced; retry');
+    }
+    assertState(s,id);
     return {balance:s.balance,dailyAvailable:canClaim(s.lastClaimDay,day),
-      freeAvailable:canClaim(s.lastFreeDay,day),
+      affordableOpenings:Math.floor(s.balance/RULES.openingCost),
       distinct:Object.keys(s.copies).length,total:Object.values(s.copies).reduce((a,b)=>checked(a+b),0),
       copies:{...s.copies}};
   }
@@ -115,7 +119,8 @@ export class CaseEconomy {
       if(issued<=now-RECEIPT_WINDOW_MS) throw new EconomyError('expired','Interaction is too old');
       if(issued>now+FUTURE_TOLERANCE_MS) throw new EconomyError('future','Interaction timestamp is in the future');
       const loaded=await this.store.load(id);
-      const s=loaded??initial(id);
+      const day=today(now);
+      const s=loaded??initial(id,day);
       assertState(s,id);
       const existing=s.receipts.find(r=>r.requestId===requestId);
       if(existing){
@@ -125,7 +130,6 @@ export class CaseEconomy {
       const receipts=s.receipts.filter(r=>interactionTime(r.requestId)>now-RECEIPT_WINDOW_MS);
       // Do not discard any live receipt to make room. Reject new actions safely.
       if(receipts.length>=MAX_RECEIPTS) throw new EconomyError('busy','Too many recent actions; try again later');
-      const day=today(now);
       const next:PlayerState={...s,version:checked(s.version+1),copies:{...s.copies},receipts};
       let result:Result;
       if(action==='daily'){
@@ -136,18 +140,17 @@ export class CaseEconomy {
           result={kind:'daily',ok:true,granted:RULES.dailyAllowance,balance:next.balance};
         }
       } else {
-        const free=canClaim(s.lastFreeDay,day),cost=free?0:RULES.openingCost;
+        const cost=RULES.openingCost;
         if(s.balance<cost)result={kind:'open',ok:false,reason:'insufficient-tokens',balance:s.balance};
         else {
           if(!winner){const proposed=this.draw();const card=findCard(proposed.id);
             if(!card||card.name!==proposed.name||card.tier!==proposed.tier)throw new EconomyError('invalid-state','Unknown draw result');
             winner=card;
           }
-          if(free)next.lastFreeDay=day;
           next.balance=checked(s.balance-cost);
           const copies=checked((s.copies[String(winner.id)]??0)+1);
           next.copies[String(winner.id)]=copies;
-          result={kind:'open',ok:true,card:winner,cost,free,copies,balance:next.balance};
+          result={kind:'open',ok:true,card:winner,cost,copies,balance:next.balance};
         }
       }
       next.receipts.push({requestId,result});

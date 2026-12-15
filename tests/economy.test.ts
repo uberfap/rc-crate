@@ -22,23 +22,41 @@ class MemoryStore implements Store {
 }
 const isCode=(code:string)=>(e:unknown)=>e instanceof EconomyError&&e.code===code;
 
-test('starting balance, independent UTC daily reward and free opening, then paid',async()=>{
+test('exactly ten individual openings on registration day and each daily allowance',async()=>{
   let now=t0;
   const store=new MemoryStore(),game=new CaseEconomy(store,()=>now,()=>CARDS[0]!);
-  assert.deepEqual(await game.view(player),{balance:500,dailyAvailable:true,freeAvailable:true,distinct:0,total:0,copies:{}});
-  assert.equal((await game.act(player,id(now,1),'daily')).result.balance,600);
-  assert.deepEqual((await game.act(player,id(now,2),'daily')).result,{kind:'daily',ok:false,reason:'already-claimed',balance:600});
-  const free=(await game.act(player,id(now,3),'open')).result;
-  assert(free.kind==='open'&&free.ok&&free.free&&free.cost===0);
-  const paid=(await game.act(player,id(now,4),'open')).result;
-  assert(paid.kind==='open'&&paid.ok&&!paid.free&&paid.cost===50&&paid.copies===2);
-  assert.equal((await game.view(player)).balance,550);
+  assert.deepEqual(await game.view(player),{balance:500,dailyAvailable:false,affordableOpenings:10,distinct:0,total:0,copies:{}});
+  assert.deepEqual((await game.act(player,id(now,1),'daily')).result,{kind:'daily',ok:false,reason:'already-claimed',balance:500});
+  for(let i=0;i<10;i++){
+    const r=(await game.act(player,id(now,i+2),'open')).result;
+    assert(r.kind==='open'&&r.ok&&r.cost===50&&r.copies===i+1&&r.balance===450-i*50);
+  }
+  assert.deepEqual((await game.act(player,id(now,12),'open')).result,{kind:'open',ok:false,reason:'insufficient-tokens',balance:0});
   now=Date.parse('2026-12-16T00:00:00Z');
-  assert.equal((await game.act(player,id(now,1),'daily')).result.balance,650);
-  const next=(await game.act(player,id(now,2),'open')).result;
-  assert(next.kind==='open'&&next.ok&&next.free);
-  assert.equal((await game.view(player)).total,3);
+  assert.equal((await game.view(player)).dailyAvailable,true);
+  assert.deepEqual((await game.act(player,id(now,1),'daily')).result,{kind:'daily',ok:true,granted:500,balance:500});
+  assert.equal((await game.view(player)).affordableOpenings,10);
+  assert.equal((await game.act(player,id(now,2),'daily')).result.ok,false);
+  assert.equal((await game.view(player)).total,10);
   assert.equal(RULES.openingCost,50);
+});
+test('unspent tokens roll over, but missed daily claims do not accumulate',async()=>{
+  let now=t0;
+  const game=new CaseEconomy(new MemoryStore(),()=>now,()=>CARDS[0]!);
+  await game.view(player);
+  await game.act(player,id(now,1),'open');
+  now+=3*RECEIPT_WINDOW_MS;
+  const r=(await game.act(player,id(now,1),'daily')).result;
+  assert(r.kind==='daily'&&r.ok&&r.granted===500&&r.balance===950);
+  assert.equal((await game.view(player)).affordableOpenings,19);
+});
+test('first action may be a daily claim or opening, never an extra registration bonus',async()=>{
+  const game=new CaseEconomy(new MemoryStore(),()=>t0,()=>CARDS[0]!);
+  assert.deepEqual((await game.act(player,id(t0,1),'daily')).result,{kind:'daily',ok:false,reason:'already-claimed',balance:500});
+  const p={...player,userId:'100000000000000005'};
+  const r=(await game.act(p,id(t0,2),'open')).result;
+  assert(r.kind==='open'&&r.ok&&r.balance===450);
+  assert.equal((await game.act(p,id(t0,3),'daily')).result.ok,false);
 });
 test('concurrent duplicate requests commit exactly once and replay the recorded winner',async()=>{
   const store=new MemoryStore(),game=new CaseEconomy(store,()=>t0);
@@ -49,25 +67,29 @@ test('concurrent duplicate requests commit exactly once and replay the recorded 
   assert.equal((await game.view(player)).total,1);
   await assert.rejects(game.act(player,request,'daily'),isCode('request-conflict'));
 });
-test('concurrent separate requests cannot overspend or repeat a free opening',async()=>{
-  const store=new MemoryStore(),game=new CaseEconomy(store,()=>t0,()=>CARDS[0]!);
+test('concurrent separate requests cannot overspend',async()=>{
+  const store=new MemoryStore();let now=t0;
+  const game=new CaseEconomy(store,()=>now,()=>CARDS[0]!);
   const opens=await Promise.all(Array.from({length:16},(_,i)=>game.act(player,id(t0,i+1),'open')));
   const accepted=opens.map(r=>r.result).filter(r=>r.kind==='open'&&r.ok);
-  assert.equal(accepted.length,11);
-  assert.equal(accepted.filter(r=>r.kind==='open'&&r.ok&&r.free).length,1);
+  assert.equal(accepted.length,10);
+  assert(accepted.every(r=>r.kind==='open'&&r.ok&&r.cost===50));
   const v=await game.view(player);
-  assert.equal(v.balance,0);assert.equal(v.total,11);
+  assert.equal(v.balance,0);assert.equal(v.total,10);
   const denied=opens.find(r=>!r.result.ok)!;
-  await game.act(player,id(t0,30),'daily');
+  now+=60*60*1000*13;
+  await game.act(player,id(now,30),'daily');
   const receipt=(await store.load(playerKey(player)))!.receipts.find(r=>JSON.stringify(r.result)===JSON.stringify(denied.result))!;
   assert.deepEqual((await game.act(player,receipt.requestId,'open')).result,denied.result);
-  assert.equal((await game.view(player)).balance,100);
+  assert.equal((await game.view(player)).balance,500);
 });
 test('simultaneous daily claims and guild/member isolation',async()=>{
-  const store=new MemoryStore(),game=new CaseEconomy(store,()=>t0);
-  const claims=await Promise.all(Array.from({length:12},(_,i)=>game.act(player,id(t0,i+1),'daily')));
+  const store=new MemoryStore();let now=t0;
+  const game=new CaseEconomy(store,()=>now);
+  await game.view(player);now+=RECEIPT_WINDOW_MS;
+  const claims=await Promise.all(Array.from({length:12},(_,i)=>game.act(player,id(now,i+1),'daily')));
   assert.equal(claims.filter(r=>r.result.ok).length,1);
-  assert.equal((await game.view(player)).balance,600);
+  assert.equal((await game.view(player)).balance,1000);
   assert.equal((await game.view({...player,guildId:'100000000000000003'})).balance,500);
   assert.equal((await game.view({...player,userId:'100000000000000004'})).balance,500);
 });
@@ -84,7 +106,7 @@ test('CAS conflict does not reroll; ambiguous write survives service restart',as
   const replay=await restarted.act(player,request,'open');
   assert(replay.replayed&&replay.result.kind==='open'&&replay.result.ok&&replay.result.card.id===1);
   assert.equal((await restarted.view(player)).total,2);
-  assert.equal((await restarted.view(player)).balance,450);
+  assert.equal((await restarted.view(player)).balance,400);
 });
 test('receipt window rejects stale and future IDs and safely prunes expired records',async()=>{
   const store=new MemoryStore();let now=t0;

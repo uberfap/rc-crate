@@ -90,7 +90,7 @@ To build the offline gallery yourself: `npm run visualizer:build`.
 
 ## Community economy (backend)
 
-The Alfred-compatible backend implements free, non-redeemable Research Tokens: 500 starting RT, 100 RT claimable daily, one free opening per UTC day and 50 RT per further opening. Token debits and card awards are atomic; interaction receipts prevent duplicate awards during retries. See [economy design and tests](docs/economy.md). This backend is not yet enabled in Discord; the standalone preview tools do not change community inventories.
+The Alfred-compatible backend implements free, non-redeemable Research Tokens: 500 starting RT (the first day's allowance), 500 RT claimable each subsequent UTC day and 50 RT per individual opening. Unspent tokens carry over. No batch openings or separate free opening. Token debits and card awards are atomic; interaction receipts prevent duplicate awards during retries. See [economy design and tests](docs/economy.md). This backend is not yet enabled in Discord; the standalone preview tools do not change community inventories.
 
 ## Credits and license
 
