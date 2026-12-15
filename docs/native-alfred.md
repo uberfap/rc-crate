@@ -26,3 +26,7 @@ The project owner reported a successful live opening and confirmed all five foll
 Reward artwork revision: each stable catalog ID determines its own abstract faceted illustration, with a consistent specimen-card layout and rarity scale. Artwork is decorative, not a molecular structure or a representation of actual material. It never uses the outcome RNG.
 
 The subsequent editorial design replaces the shared crystal icon with twelve family-specific abstract illustrations, alternating text/art composition, independent family colors and authoritative catalog metadata. The generated imagery is decorative and does not purport to represent chemistry, effects or physical substances. The output remains 640 × 190 and the original reel remains unchanged.
+
+## Dark analytical catalogue plates
+
+Final art uses a charcoal reference-catalogue layout with family band, independent game rarity, actual catalogue number, family size, and a five-tier histogram of actual card counts within the family. Family art is abstract and explicitly labeled, not measured spectra or chemical structures. No unverified external chemistry data is embedded. The reel and economy are unchanged. The owner's separate Compounds catalogue is a possible future identity source, but exact identity and formula validation must precede import.

@@ -21,6 +21,8 @@ test('dedicated reward artwork covers every card and renders all tiers', async()
     const svg=rewardSvg(card);
     assert(svg.includes('NO. '+String(card.id+1).padStart(3,'0')+' / 464'));
     assert(svg.includes(card.tier.toUpperCase()));
+    assert(svg.includes(String(CARDS.filter(c=>c.set===card.set).length)+' cards'));
+    assert(svg.includes('SET PROFILE / CARD COUNTS'));
   }
   for(const tier of DEFAULT_WHEEL){
     const result=await renderRewardCard(tier.outcomes[0]!);
