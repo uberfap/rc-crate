@@ -6,6 +6,7 @@ import sharp from 'sharp';
 import type { Roll, Tier, Wheel } from './engine.ts';
 import { moleculeSvg, type MoleculeArtwork } from './molecule-art.ts';
 import { familySymbolSvg } from './family-symbol.ts';
+import { RARITY_STYLE as TIER_STYLE } from './rarity-style.ts';
 
 export type ReelStyle = 'original' | 'molecular' | 'symbols';
 
@@ -35,13 +36,6 @@ const BACKGROUND = '#111214';
 const MARKER_COLOR = '#8b5cf6';
 const FONT = 'DejaVu Sans, sans-serif';
 
-const TIER_STYLE: Record<Tier, { label: string; color: string }> = {
-	common: { label: 'COMMON', color: '#8b98ad' },
-	uncommon: { label: 'UNCOMMON', color: '#4f8cff' },
-	rare: { label: 'RARE', color: '#b45cff' },
-	epic: { label: 'EPIC', color: '#ff6abe' },
-	legendary: { label: '✦ LEGENDARY', color: '#f7d04a' },
-};
 
 const escapeXml = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 /** The short line under a collectible card's name. */

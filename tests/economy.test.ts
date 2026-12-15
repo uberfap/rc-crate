@@ -137,3 +137,18 @@ test('a visualizer or renderer failure cannot reverse a committed opening',async
   assert.equal((await game.view(player)).total,1);
   assert.deepEqual((await game.act(player,id(t0,1),'open')).result,r.result);
 });
+
+test('configured economy defaults, costs and grants preserve stored receipts across a config change',async()=>{
+  const store=new MemoryStore();let now=t0;
+  const game=new CaseEconomy(store,()=>now,()=>CARDS[0]!,{startingBalance:120,dailyAllowance:60,openingCost:30});
+  assert.equal((await game.view(player)).affordableOpenings,4);
+  const request=id(now,1);const original=await game.act(player,request,'open');
+  assert(original.result.kind==='open'&&original.result.ok&&original.result.cost===30&&original.result.balance===90);
+  const changed=new CaseEconomy(store,()=>now,()=>CARDS[0]!,{startingBalance:999,dailyAllowance:80,openingCost:40});
+  assert.deepEqual((await changed.act(player,request,'open')).result,original.result);
+  assert.equal((await changed.view(player)).affordableOpenings,2);
+  now+=RECEIPT_WINDOW_MS;
+  const grant=(await changed.act(player,id(now,2),'daily')).result;
+  assert(grant.kind==='daily'&&grant.ok&&grant.granted===80&&grant.balance===170);
+  assert.throws(()=>new CaseEconomy(store,Date.now,undefined,{openingCost:0}));
+});

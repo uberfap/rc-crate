@@ -1,6 +1,6 @@
 # Research Tokens and persistent collections
 
-The proposed first community rules, implemented in the backend but not deployed:
+Default community rules (configurable in the native integration):
 
 | Rule | Value |
 |---|---:|
@@ -26,3 +26,5 @@ Daily availability uses server UTC time. Out-of-order processing cannot move a d
 ## Alfred adapter
 
 The next slice is a native Sapphire command feature and Zod config, using the existing database container. Defer the interaction promptly, persist the award before calling `renderSpin`, and show the recorded result even if the image cannot be sent. A replay must not be presented as a fresh award. Never connect this module to the existing Alfred wallet or accept a local browser save as a server inventory.
+
+Native config may override initial balance, daily allowance and opening cost with validated integers. Changes apply to new actions, never to recorded receipts or existing balances; the fixed default draw probabilities are unchanged. A queue admits acknowledged openings in FIFO order with bounded waiting; no award is settled until the request reaches the front. CAS and receipts remain authoritative.
