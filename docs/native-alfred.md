@@ -14,3 +14,5 @@ rcCrate:
 ```
 
 Omit the section to disable. Existing wallet state and features are not modified. The new feature uses its own collection, `research_case_players`, and preserves stable catalog IDs. No production state is copied from the local game.
+
+Public opening and reveal messages use Alfred's Components V2 container and media gallery, with the original 640 × 190 renderer. Legacy embeds are retained for private informational replies. Discord controls the exact displayed width; no image resampling or changes to the game rules are introduced.
