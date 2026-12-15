@@ -16,13 +16,16 @@
     "test:alfred": "node --disable-warning=ExperimentalWarning --test tests/alfred-renderer.test.ts",
     "preview:alfred": "node scripts/render-alfred-preview.ts",
     "visualizer": "node scripts/serve-alfred-visualizer.ts",
-    "visualizer:build": "node scripts/build-alfred-visualizer.ts"
+    "visualizer:build": "node scripts/build-alfred-visualizer.ts",
+    "test:economy": "node --test tests/economy.test.ts",
+    "test:economy:documentdb": "node --test tests/economy-documentdb.test.ts"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/uberfap/research-case.git"
   },
   "optionalDependencies": {
-    "sharp": "0.35.5"
+    "sharp": "0.35.5",
+    "mongodb": "7.9.0"
   }
 }

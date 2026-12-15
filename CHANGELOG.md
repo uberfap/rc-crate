@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Rebalance to 500 RT per day and 50 RT per individual opening; registration includes the first day's allowance. No batch openings.
+
+- Implement isolated Research Token economy, atomic persistent collections and bounded interaction receipts; test concurrency and DocumentDB compatibility.
+
 - Add an interactive offline preview gallery and local all-card visualizer using actual Alfred-rendered attachments.
 
 - Import and adapt Alfred's actual AGPL-licensed renderer, preserving the upstream animation.
