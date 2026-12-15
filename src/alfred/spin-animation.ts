@@ -4,6 +4,7 @@
 // Modified 2026-12-15: collectible-card data, epic tier and long labels.
 import sharp from 'sharp';
 import type { Roll, Tier, Wheel } from './engine.ts';
+import { moleculeSvg, type MoleculeArtwork } from './molecule-art.ts';
 
 // The wheel spin as a case opening: a strip of outcome cards scrolls past a marker, slows down
 // and stops on the outcome that was already rolled. The strip is drawn once (SVG through sharp);
@@ -43,16 +44,17 @@ const escapeXml = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<'
 /** The short line under a collectible card's name. */
 const cardAmount = (outcome: Outcome) => outcome.set === 'Amphetamines & related' ? 'Amphetamines' : outcome.set;
 
-function cardSvg(card: Card, x: number, landed: boolean): string {
+function cardSvg(card: Card, x: number, landed: boolean, artwork?: MoleculeArtwork): string {
 	const { label, color } = TIER_STYLE[card.tier];
+	const molecule = moleculeSvg(artwork, card.outcome.id, card.outcome.name, 14, 34, 100, 54, '#d0d5df');
 	const nameSize = card.outcome.name.length > 14 ? 11 : card.outcome.name.length > 10 ? 14 : 16;
 	return `<g transform="translate(${x},${CARD_TOP})">
 		<rect width="${CARD_W}" height="${CARD_H}" rx="10" fill="#1d1f25"/>
 		<rect width="${CARD_W}" height="${CARD_H}" rx="10" fill="url(#glow-${card.tier}${landed ? '-landed' : ''})"/>
 		<rect x="0.5" y="0.5" width="${CARD_W - 1}" height="${CARD_H - 1}" rx="10" fill="none" stroke="${color}" stroke-opacity="${landed ? 1 : 0.35}" stroke-width="${landed ? 3 : 1}"/>
 		<text x="${CARD_W / 2}" y="30" text-anchor="middle" font-family="${FONT}" font-weight="bold" font-size="10" letter-spacing="1.5" fill="${color}">${escapeXml(label)}</text>
-		<text x="${CARD_W / 2}" y="${CARD_H / 2 + 8}" text-anchor="middle" font-family="${FONT}" font-weight="bold" font-size="${nameSize}" fill="#f2f3f5">${escapeXml(card.outcome.name)}</text>
-		<text x="${CARD_W / 2}" y="${CARD_H / 2 + 30}" text-anchor="middle" font-family="${FONT}" font-size="11.5" fill="#b5bac1">${escapeXml(cardAmount(card.outcome))}</text>
+		${molecule}<text x="${CARD_W / 2}" y="${molecule ? 101 : CARD_H / 2 + 8}" text-anchor="middle" font-family="${FONT}" font-weight="bold" font-size="${nameSize}" fill="#f2f3f5">${escapeXml(card.outcome.name)}</text>
+		<text x="${CARD_W / 2}" y="${molecule ? 119 : CARD_H / 2 + 30}" text-anchor="middle" font-family="${FONT}" font-size="11.5" fill="#b5bac1">${escapeXml(cardAmount(card.outcome))}</text>
 		<rect x="14" y="${CARD_H - 9}" width="${CARD_W - 28}" height="4" rx="2" fill="${color}"/>
 	</g>`;
 }
@@ -71,9 +73,9 @@ const GLOWS = Object.entries(TIER_STYLE)
 	.join('');
 
 /** The whole strip, with the winning card lit up or not */
-function drawStrip(cards: Card[], landed: boolean): Promise<Buffer> {
+function drawStrip(cards: Card[], landed: boolean, artwork?: MoleculeArtwork): Promise<Buffer> {
 	const width = CARDS * STEP + WIDTH;
-	const body = cards.map((card, i) => cardSvg(card, WIDTH / 2 + i * STEP, landed && i === WINNER)).join('');
+	const body = cards.map((card, i) => cardSvg(card, WIDTH / 2 + i * STEP, landed && i === WINNER, artwork)).join('');
 	const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${HEIGHT}"><defs>${GLOWS}</defs><rect width="100%" height="100%" fill="${BACKGROUND}"/>${body}</svg>`;
 	return sharp(Buffer.from(svg)).png().toBuffer();
 }
@@ -179,7 +181,7 @@ function winnerBox(left: number) {
 }
 
 /** One celebration frame, laid over the landed frame: rays, the popping card, ring, particles, flash */
-function celebrationSvg(card: Card, left: number, celebration: Celebration, parts: Particle[], t: number): string {
+function celebrationSvg(card: Card, left: number, celebration: Celebration, parts: Particle[], t: number, artwork?: MoleculeArtwork): string {
 	const { color } = TIER_STYLE[card.tier];
 	const { x, cx, cy } = winnerBox(left);
 	const progress = t / celebration.seconds;
@@ -201,7 +203,7 @@ function celebrationSvg(card: Card, left: number, celebration: Celebration, part
 	// The card pops up and settles back by the halfway point
 	const scale = 1 + celebration.pop * Math.sin(Math.PI * Math.min(1, progress / 0.5));
 	layers.push(
-		`<g transform="translate(${cx} ${cy}) scale(${scale.toFixed(4)}) translate(${-cx} ${-cy})">${cardSvg(card, x, true)}</g>`,
+		`<g transform="translate(${cx} ${cy}) scale(${scale.toFixed(4)}) translate(${-cx} ${-cy})">${cardSvg(card, x, true, artwork)}</g>`,
 	);
 
 	// A ring spreading out from the card
@@ -309,7 +311,7 @@ export interface RenderedSpin {
 }
 
 /** Renders a spin that lands on `roll` */
-export async function renderSpin(wheel: Wheel, roll: Roll, random: () => number = Math.random): Promise<RenderedSpin> {
+export async function renderSpin(wheel: Wheel, roll: Roll, random: () => number = Math.random, artwork?: MoleculeArtwork): Promise<RenderedSpin> {
 	const cards = layOut(wheel, roll, random);
 	const winner = cards[WINNER];
 	if (!winner) throw new Error('No winning card');
@@ -317,8 +319,8 @@ export async function renderSpin(wheel: Wheel, roll: Roll, random: () => number 
 	const end = WINNER * STEP + CARD_W / 2 + (random() - 0.5) * CARD_W * 0.7;
 	const left = Math.round(end);
 	const [moving, landed, marker] = await Promise.all([
-		drawStrip(cards, false),
-		drawStrip(cards, true),
+		drawStrip(cards, false, artwork),
+		drawStrip(cards, true, artwork),
 		drawOverlay(),
 	]);
 
@@ -336,7 +338,7 @@ export async function renderSpin(wheel: Wheel, roll: Roll, random: () => number 
 	const frames = await Promise.all([
 		...Array.from({ length: spinCount }, (_, i) => crop(moving, easeOut(i / spinCount) * end)),
 		...Array.from({ length: celebrationCount }, (_, i) =>
-			crop(landed, left, [Buffer.from(celebrationSvg(winner, left, celebration!, parts, i / FPS))]),
+			crop(landed, left, [Buffer.from(celebrationSvg(winner, left, celebration!, parts, i / FPS, artwork))]),
 		),
 		crop(landed, left),
 	]);

@@ -1,0 +1,51 @@
+name: Molecular artwork prototype
+on:
+  pull_request:
+    paths:
+      - scripts/build_molecule_artwork.py
+      - scripts/render-alfred-preview.ts
+      - src/alfred/molecule-art.ts
+      - src/alfred/spin-animation.ts
+      - src/alfred/reward-card.ts
+      - tests/test_build_molecule_artwork.py
+      - tests/molecule-art.test.ts
+      - .github/workflows/molecule-artwork.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: uberfap/compounds
+          ref: 8e8d360462ba7051139b710493ae9cec3b10cc78
+          path: reference-compounds
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - run: pip install rdkit==2025.9.4
+      - run: python tests/test_build_molecule_artwork.py
+      - run: npm install --include=optional
+      - run: node --test tests/molecule-art.test.ts
+      - run: python scripts/build_molecule_artwork.py reference-compounds
+      - name: Render actual preview with cached artwork
+        run: |
+          node -e "const m=require('./molecule-artwork.json'); if (!m.icons.some(i=>i.name==='Caffeine')) throw Error('Caffeine preview unavailable');"
+          RC_MOLECULE_ARTWORK=molecule-artwork.json npm run preview:alfred -- Caffeine
+      - uses: actions/upload-artifact@v4
+        with:
+          name: molecular-artwork-prototype
+          path: |
+            molecule-artwork.json
+            dist/alfred-previews/
+            NOTICE.md
+            docs/molecular-artwork.md
+          if-no-files-found: error
