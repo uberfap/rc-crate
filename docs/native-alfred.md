@@ -2,6 +2,7 @@
 
 **Special thanks to [Xenorio](https://github.com/xenorio) and the [Alfred contributors](https://github.com/ResearchCommunity/Alfred).** RC Crate's Discord opening animation is directly adapted from [Alfred's original `spin-animation.ts`](https://github.com/ResearchCommunity/Alfred/blob/e3c2cb3126818e5295705ba2288be0bb73f77acb/src/features/chastity/spin-animation.ts), not merely inspired by it. Thank you for creating such an excellent renderer and making it available as open-source software. RC Crate builds on that work while adding its own catalogue, collection system, virtual-token economy and reward presentation. Original attribution and AGPL licensing are preserved.
 
+
 RC Crate is a feature of Alfred, not another Discord bot. Alfred is the existing bot; Albert the Dealer is the fictional RC Crate character. Albert appears in the embed author line. Discord messages are sent by Alfred, not a second bot. Commands are /case open, daily, balance, collection and odds. One open costs 50 RT; there are no batch openings. Public opening replies use the exact approved renderer and private balance, collection, odds and daily replies are ephemeral. One opening per member and at most two simultaneous openings across the process; rejected busy requests do not spend tokens.
 
 The staging script targets upstream e3c2cb3126818e5295705ba2288be0bb73f77acb and requires a clean checkout. It copies the validated engine, storage and renderer; it only adds TypeScript annotations to the shared catalog for Alfred's strict build. It adds an optional rcCrate channel configuration and lets Alfred's existing feature discovery find the Sapphire command. No upstream writes or live credentials.
@@ -36,3 +37,7 @@ Final art uses a charcoal reference-catalogue layout with family band, independe
 ## Approved catalogue layout — remove right-side graphics only
 
 Keep the dark catalogue plate, serif title, original rounded double frame, family banner, rarity label and marks, index and set-size fields. Remove the abstract art and rarity-count histogram. Extend the existing horizontal rules and footer across the available width; allow long names to use the extra space without increasing the maximum title size. The opening reel is unchanged.
+
+## Collection browsing and admission gate
+
+`/case collection` accepts optional `family`, `rarity`, `scope` (owned, missing, all) and `page`; the default remains owned. The result shows progress within the selection, total copies, stable catalogue numbers and missing markers. No wallet mutation beyond existing first-view initialization. The extracted process-local opening gate retains the original two-opening global cap and one opening per member. Tests cover filtering, pagination, gate release and two simultaneous independent wallets, including renderer errors. These do not replace the live multi-user Discord test.

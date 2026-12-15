@@ -1,0 +1,35 @@
+name: Compounds reference audit
+on:
+  pull_request:
+    paths:
+      - scripts/import_compounds.py
+      - tests/test_import_compounds.py
+      - src/core/catalog.js
+      - .github/workflows/compounds-reference.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tests/test_import_compounds.py
+      - uses: actions/checkout@v4
+        with:
+          repository: uberfap/compounds
+          ref: 8e8d360462ba7051139b710493ae9cec3b10cc78
+          path: reference-compounds
+          persist-credentials: false
+      - run: python scripts/import_compounds.py reference-compounds --output compounds-reference-review.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: compounds-reference-review
+          path: compounds-reference-review.json
+          if-no-files-found: error
