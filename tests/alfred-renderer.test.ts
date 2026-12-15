@@ -9,12 +9,14 @@ import { CARDS, DEFAULT_WHEEL, drawCase, findCard, TIERS } from '../src/alfred/e
 import { renderSpin, SPIN_SECONDS } from '../src/alfred/spin-animation.ts';
 
 import { renderRewardCard, rewardSvg } from '../src/alfred/reward-card.ts';
+import { CARD_FACE, familyColor, TIER_COLORS } from '../src/alfred/card-style.ts';
 
-test('family artwork covers all twelve catalog sets and remains deterministic', ()=>{
+test('shared family accents cover all twelve catalog sets and remain deterministic', ()=>{
   const examples = [...new Map(CARDS.map(card=>[card.set,card])).values()];
   assert.equal(examples.length,12);
   for(const card of examples)assert.equal(rewardSvg(card),rewardSvg(card));
-  assert.equal(new Set(examples.map(card=>rewardSvg(card).split('<g fill="none" stroke=')[1]?.split('</g>')[0])).size,12);
+  assert.equal(new Set(examples.map(card=>familyColor(card.set))).size,12);
+  for(const card of examples)assert(rewardSvg(card).includes(familyColor(card.set)));
 });
 test('dedicated reward artwork covers every card and renders all tiers', async()=>{
   for(const card of CARDS){
@@ -22,7 +24,9 @@ test('dedicated reward artwork covers every card and renders all tiers', async()
     assert(svg.includes('NO. '+String(card.id+1).padStart(3,'0')+' / 464'));
     assert(svg.includes(card.tier.toUpperCase()));
     assert(svg.includes(String(CARDS.filter(c=>c.set===card.set).length)+' cards'));
-    assert(svg.includes('SET PROFILE / CARD COUNTS'));
+    assert(svg.includes(CARD_FACE));
+    assert(svg.includes(TIER_COLORS[card.tier]));
+    assert(!svg.includes('rx=') && !svg.includes('FAMILY ART') && !svg.includes('SET PROFILE'));
   }
   for(const tier of DEFAULT_WHEEL){
     const result=await renderRewardCard(tier.outcomes[0]!);
