@@ -3,11 +3,12 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = name => readFile(join(root, 'src', name), 'utf8');
-const [template, css, js] = await Promise.all(['index.html', 'styles.css', 'game.js'].map(read));
+const [template, css, game, catalog] = await Promise.all(['index.html', 'styles.css', 'game.js', 'core/catalog.js'].map(read));
 const replace = (html, marker, value) => {
   if (html.split(marker).length !== 2) throw new Error(`Expected exactly one ${marker}`);
   return html.replace(marker, () => value);
 };
+const js = replace(game, '/* INLINE_CATALOG */', catalog.replace(/^export /gm, ''));
 if (/<\/script\s*>/i.test(js) || /<\/style\s*>/i.test(css)) throw new Error('Unsafe inline closing tag');
 let html = replace(template, '<!-- INLINE_STYLE -->', `<style>\n${css}</style>`);
 html = replace(html, '<!-- INLINE_SCRIPT -->', `<script>\n${js}</script>`);

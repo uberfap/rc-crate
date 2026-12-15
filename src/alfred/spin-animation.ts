@@ -1,6 +1,9 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Adapted from ResearchCommunity/Alfred, by Xenorio and contributors.
+// Upstream commit e3c2cb3126818e5295705ba2288be0bb73f77acb; see NOTICE.md.
+// Modified 2026-12-15: collectible-card data, epic tier and long labels.
 import sharp from 'sharp';
-import { formatDuration } from './format.ts';
-import type { Roll, Tier, Wheel } from './wheel.ts';
+import type { Roll, Tier, Wheel } from './engine.ts';
 
 // The wheel spin as a case opening: a strip of outcome cards scrolls past a marker, slows down
 // and stops on the outcome that was already rolled. The strip is drawn once (SVG through sharp);
@@ -32,29 +35,17 @@ const TIER_STYLE: Record<Tier, { label: string; color: string }> = {
 	common: { label: 'COMMON', color: '#8b98ad' },
 	uncommon: { label: 'UNCOMMON', color: '#4f8cff' },
 	rare: { label: 'RARE', color: '#b45cff' },
+	epic: { label: 'EPIC', color: '#ff6abe' },
 	legendary: { label: '✦ LEGENDARY', color: '#f7d04a' },
 };
 
 const escapeXml = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-const span = (min: number, max: number) =>
-	min === max ? formatDuration(min * 60) : `${formatDuration(min * 60)}–${formatDuration(max * 60)}`;
-
-/** The short line under an outcome's name */
-function cardAmount({ effect }: Outcome): string {
-	if (effect.kind === 'windfall') return `${effect.times.toLocaleString('en-US')}× spin price`;
-	const { minMinutes: min, maxMinutes: max } = effect;
-	if (effect.kind === 'timer') return max < 0 ? `−${span(-max, -min)}` : `+${span(min, max)}`;
-	if (effect.kind === 'refund')
-		return `+${span(min, max)}, ${effect.share >= 1 ? 'free' : effect.share === 0.5 ? 'half back' : `${Math.round(effect.share * 100)}% back`}`;
-	if (effect.kind === 'happyHour') return `${span(min, max)} half price`;
-	if (effect.kind === 'bankDrain') return `−${span(min, max)} bank`;
-	if (effect.kind === 'heist') return `${span(min, max)} bank → timer`;
-	return `+${span(min, max)} bank`;
-}
+/** The short line under a collectible card's name. */
+const cardAmount = (outcome: Outcome) => outcome.set === 'Amphetamines & related' ? 'Amphetamines' : outcome.set;
 
 function cardSvg(card: Card, x: number, landed: boolean): string {
 	const { label, color } = TIER_STYLE[card.tier];
-	const nameSize = card.outcome.name.length > 10 ? 14 : 16;
+	const nameSize = card.outcome.name.length > 14 ? 11 : card.outcome.name.length > 10 ? 14 : 16;
 	return `<g transform="translate(${x},${CARD_TOP})">
 		<rect width="${CARD_W}" height="${CARD_H}" rx="10" fill="#1d1f25"/>
 		<rect width="${CARD_W}" height="${CARD_H}" rx="10" fill="url(#glow-${card.tier}${landed ? '-landed' : ''})"/>
@@ -129,7 +120,7 @@ function randomCard(wheel: Wheel, random: () => number): Card {
 /** The strip's cards: random filler at the real odds, the rolled outcome at WINNER */
 function layOut(wheel: Wheel, roll: Roll, random: () => number): Card[] {
 	const tier = wheel.find((t) => t.tier === roll.tier);
-	const outcome = tier?.outcomes.find((o) => o.name === roll.name);
+	const outcome = tier?.outcomes.find((o) => o.id === roll.id && o.name === roll.name);
 	if (!outcome) throw new Error(`The wheel has no ${roll.tier} outcome named ${roll.name}`);
 	const cards = Array.from({ length: CARDS }, () => randomCard(wheel, random));
 	cards[WINNER] = { tier: roll.tier, outcome };
@@ -159,6 +150,7 @@ interface Celebration {
 
 const CELEBRATION: Partial<Record<Tier, Celebration>> = {
 	rare: { seconds: 1, pop: 0.08, sparks: 16, stars: 0, rays: false, flash: false },
+	epic: { seconds: 1, pop: 0.08, sparks: 16, stars: 0, rays: false, flash: false },
 	legendary: { seconds: 1.5, pop: 0.12, sparks: 30, stars: 7, rays: true, flash: true },
 };
 

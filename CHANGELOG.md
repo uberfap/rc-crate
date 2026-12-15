@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Import and adapt Alfred's actual AGPL-licensed renderer, preserving the upstream animation.
+- Share a stable-ID catalog and draw function between browser and server, with parity checks for all 464 cards.
+- Add server-side cryptographic random selection and real animated WebP regression tests.
+
 ## 0.2.0 — 2026-12-15
 
 First repository-ready edition of Research Case Series 02.

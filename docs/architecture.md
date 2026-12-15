@@ -15,3 +15,7 @@ The standalone application stores data in the browser's origin. Clearing browser
 ## Verification boundaries
 
 The deterministic tests use a simulated clock and a DOM stub. Chromium checks actual animation and responsive layout, but does not judge audible quality. In-memory tests cannot establish origin persistence; the browser suite can optionally test a localhost origin as described in the deployment notes.
+
+## Shared catalog and Alfred renderer
+
+The browser and server now use `src/core/catalog.js` for card IDs, default tiers, and the draw function. The browser build inlines it, preserving the original positional save format. `src/alfred/engine.ts` wraps the core using server-side cryptographic randomness and `src/alfred/spin-animation.ts` adapts Alfred's actual Sharp renderer. See [integration notes](alfred-integration.md).

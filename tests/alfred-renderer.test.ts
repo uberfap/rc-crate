@@ -1,0 +1,49 @@
+// Adapted from Alfred's tests/unit/chastity-spin-animation.test.ts (AGPL-3.0-or-later).
+// Upstream commit e3c2cb3126818e5295705ba2288be0bb73f77acb.
+import sharp from 'sharp';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { CARDS, DEFAULT_WHEEL, drawCase, findCard, TIERS } from '../src/alfred/engine.ts';
+import { renderSpin, SPIN_SECONDS } from '../src/alfred/spin-animation.ts';
+
+function playtime(delay: number[]) { return delay.slice(0,-1).reduce((sum,ms)=>sum+ms,0); }
+test('server catalog and exact draw parity', ()=>{
+  assert.equal(CARDS.length,464);
+  assert.deepEqual(DEFAULT_WHEEL.map(t=>t.outcomes.length),[104,127,150,70,13]);
+  const counts=TIERS.map(()=>0);
+  for(let i=0;i<10000;i++){const vals=[i,0];counts[TIERS.indexOf(drawCase(()=>vals.shift()!).tier)]++;}
+  assert.deepEqual(counts,[4500,2800,1900,700,100]);
+  for(const c of CARDS) assert.equal(findCard(c.id),c);
+  for(const tier of DEFAULT_WHEEL) for(const [i,c] of tier.outcomes.entries()){
+    const first=DEFAULT_WHEEL.slice(0,TIERS.indexOf(tier.tier)).reduce((a,b)=>a+b.weight,0);
+    const vals=[first,i];assert.equal(drawCase(()=>vals.shift()!),c);
+  }
+  for(let i=0;i<50;i++) assert(CARDS.includes(drawCase()));
+});
+test('upstream animation timings and WebP/PNG output for all five tiers', {timeout:180000}, async()=>{
+  for(const tier of DEFAULT_WHEEL){
+    const roll=tier.outcomes[0]!;
+    const start=performance.now();
+    const spin=await renderSpin(DEFAULT_WHEEL,roll,()=>0.5);
+    const meta=await sharp(spin.animation,{animated:true}).metadata();
+    assert.equal(meta.format,'webp');assert.equal(meta.width,640);assert.equal(meta.pageHeight,190);assert.equal(meta.loop,1);
+    assert.equal(meta.delay?.at(-1),60000);assert.equal(playtime(meta.delay!),spin.durationMs);
+    const celebration=tier.tier==='legendary'?1500:tier.tier==='rare'||tier.tier==='epic'?1000:0;
+    assert(Math.abs(spin.durationMs-(SPIN_SECONDS*1000+celebration))<=40);
+    const result=await sharp(spin.result.data,{animated:true}).metadata();
+    if(celebration){
+      assert.equal(spin.result.name,'spin.webp');assert.equal(result.format,'webp');assert.equal(result.loop,0);
+      assert.equal(result.delay?.reduce((a,b)=>a+b,0),3000);
+    }else{
+      assert.equal(spin.result.name,'spin.png');assert.equal(result.width,640);assert.equal(result.height,190);
+    }
+    assert(spin.animation.length<8*1024*1024,'conservative attachment size budget');
+    console.log(tier.tier,roll.name,spin.durationMs+'ms',spin.animation.length+' bytes',Math.round(performance.now()-start)+'ms render');
+  }
+});
+test('renderer rejects wrong winner ID or tier',async()=>{
+  const c=CARDS[0]!;
+  await assert.rejects(renderSpin(DEFAULT_WHEEL,{...c,id:-1}),/no .* outcome named/);
+  const wrongTier=c.tier==='legendary'?'common':'legendary';
+  await assert.rejects(renderSpin(DEFAULT_WHEEL,{...c,tier:wrongTier}),/no .* outcome named/);
+});

@@ -10,11 +10,16 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "npm run build && node tests/game.test.cjs",
-    "test:browser": "npm run build && python tests/browser_smoke.py"
+    "test": "npm run build && node tests/game.test.cjs && npm run test:core",
+    "test:browser": "npm run build && python tests/browser_smoke.py",
+    "test:core": "node --test tests/core.test.mjs",
+    "test:alfred": "node --disable-warning=ExperimentalWarning --test tests/alfred-renderer.test.ts"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/uberfap/research-case.git"
+  },
+  "optionalDependencies": {
+    "sharp": "0.35.5"
   }
 }
