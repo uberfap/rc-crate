@@ -8,6 +8,22 @@ import { join } from 'node:path';
 import { CARDS, DEFAULT_WHEEL, drawCase, findCard, TIERS } from '../src/alfred/engine.ts';
 import { renderSpin, SPIN_SECONDS } from '../src/alfred/spin-animation.ts';
 
+import { renderRewardCard, rewardSvg } from '../src/alfred/reward-card.ts';
+
+test('dedicated reward artwork covers every card and renders all tiers', async()=>{
+  for(const card of CARDS){
+    const svg=rewardSvg(card);
+    assert(svg.includes('NO. '+String(card.id+1).padStart(3,'0')+' / 464'));
+    assert(svg.includes(card.tier.toUpperCase()));
+  }
+  for(const tier of DEFAULT_WHEEL){
+    const result=await renderRewardCard(tier.outcomes[0]!);
+    const meta=await sharp(result.data).metadata();
+    assert.equal(result.name,'card.png');assert.equal(meta.format,'png');
+    assert.equal(meta.width,640);assert.equal(meta.height,190);
+    assert(result.data.length<1024*1024);
+  }
+});
 function playtime(delay: number[]) { return delay.slice(0,-1).reduce((sum,ms)=>sum+ms,0); }
 test('server catalog and exact draw parity', ()=>{
   assert.equal(CARDS.length,464);
@@ -46,7 +62,7 @@ test('upstream animation timings and WebP/PNG output for all five tiers', {timeo
     if(output){
       await mkdir(output,{recursive:true});
       await writeFile(join(output,tier.tier+'-opening.webp'),spin.animation);
-      await writeFile(join(output,tier.tier+'-result.'+spin.result.name.split('.').at(-1)),spin.result.data);
+      await writeFile(join(output,tier.tier+'-result.png'),(await renderRewardCard(roll)).data);
       await writeFile(join(output,tier.tier+'.json'),JSON.stringify({
         card:roll,durationMs:spin.durationMs,animationBytes:spin.animation.length,renderMs,
       },null,2)+'\n');

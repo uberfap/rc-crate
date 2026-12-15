@@ -16,3 +16,5 @@ rcCrate:
 Omit the section to disable. Existing wallet state and features are not modified. The new feature uses its own collection, `research_case_players`, and preserves stable catalog IDs. No production state is copied from the local game.
 
 Public opening and reveal messages use Alfred's Components V2 container and media gallery, with the original 640 × 190 renderer. Legacy embeds are retained for private informational replies. Discord controls the exact displayed width; no image resampling or changes to the game rules are introduced.
+
+The final reveal is dedicated static 640 × 190 collectible artwork, not the landed strip. It shows only the awarded card. The existing animated reel and its original celebration remain unchanged; the upstream final glint is retained as a fallback if artwork rendering fails. The local game and visualizer use the same presentation. Duplicate and new-card status remains in the message text, not the artwork.
