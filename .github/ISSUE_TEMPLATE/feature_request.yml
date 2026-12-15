@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest an improvement to Research Case.
+description: Suggest an improvement to RC Crate.
 body:
   - type: textarea
     id: proposal

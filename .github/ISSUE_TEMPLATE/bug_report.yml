@@ -1,5 +1,5 @@
 name: Bug report
-description: Report reproducible problems in Research Case.
+description: Report reproducible problems in RC Crate.
 body:
   - type: textarea
     id: steps

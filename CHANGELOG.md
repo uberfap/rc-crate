@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Adopt RC Crate as the display name; retain the existing repository URL, save keys and database collection identifiers. Discord command remains `/case`.
+
 - Rebalance to 500 RT per day and 50 RT per individual opening; registration includes the first day's allowance. No batch openings.
 
 - Implement isolated Research Token economy, atomic persistent collections and bounded interaction receipts; test concurrency and DocumentDB compatibility.
@@ -14,7 +16,7 @@
 
 ## 0.2.0 — 2026-12-15
 
-First repository-ready edition of Research Case Series 02.
+First repository-ready edition of Research Case Series 02 (now RC Crate).
 
 - Preserve the 464-card catalog, 12 sets, five rarity tiers and 11.21-second reel.
 - Preserve previews, skip, synthesized audio, search, collection filters and save migration.
