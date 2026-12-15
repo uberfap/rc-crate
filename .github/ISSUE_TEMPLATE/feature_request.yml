@@ -1,0 +1,9 @@
+name: Feature request
+description: Suggest an improvement to Research Case.
+body:
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal and motivation
+    validations:
+      required: true

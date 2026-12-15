@@ -1,0 +1,16 @@
+name: Bug report
+description: Report reproducible problems in Research Case.
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include expected and actual behavior. Do not include personal save data.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, OS and version
+    validations:
+      required: true
