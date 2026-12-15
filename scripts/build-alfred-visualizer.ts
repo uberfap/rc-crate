@@ -14,9 +14,9 @@ for(const card of examples){
     const stem=join(sampleDir,card.tier);
     const meta=JSON.parse(await readFile(stem+'.json','utf8'));
     if(meta.card.id!==card.id||meta.card.name!==card.name||meta.card.tier!==card.tier)throw Error('CI sample identity mismatch');
-    const mime=card.tier==='common'||card.tier==='uncommon'?'image/png':'image/webp';
+    const mime='image/png' as const;
     const opening=await readFile(stem+'-opening.webp');
-    const reveal=await readFile(stem+'-result.'+(mime==='image/png'?'png':'webp'));
+    const reveal=await readFile(stem+'-result.png');
     if(opening.length!==meta.animationBytes)throw Error('CI sample size mismatch');
     previews.push({card,durationMs:meta.durationMs,animationBytes:opening.length,renderMs:meta.renderMs,
       opening:opening.toString('base64'),reveal:reveal.toString('base64'),revealMime:mime});

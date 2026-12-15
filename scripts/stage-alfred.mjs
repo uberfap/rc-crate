@@ -13,7 +13,7 @@ if(git('rev-parse','HEAD')!==pinned||git('status','--porcelain'))throw Error('Ex
 function once(s,from,to){if(s.split(from).length!==2)throw Error('Upstream/source layout changed: '+from);return s.replace(from,()=>to);}
 const dir=join(target,'src/features/rc-crate');
 await mkdir(join(dir,'commands'),{recursive:false}).catch(async e=>{if(e.code!=='ENOENT')throw e;await mkdir(join(dir,'commands'),{recursive:true});});
-for(const f of ['economy.ts','economy-repository.ts','play-session.ts','spin-animation.ts'])
+for(const f of ['economy.ts','economy-repository.ts','play-session.ts','spin-animation.ts','reward-card.ts'])
   await copyFile(join(root,'src/alfred',f),join(dir,f));
 let engine=await readFile(join(root,'src/alfred/engine.ts'),'utf8');
 engine=once(engine,"'../core/catalog.js'","'./catalog.ts'");

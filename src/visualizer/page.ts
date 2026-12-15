@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { readFile } from 'node:fs/promises';
-import { renderSpin } from '../alfred/spin-animation.ts';
-import { DEFAULT_WHEEL, type Card } from '../alfred/engine.ts';
+import { renderCaseOpening } from '../alfred/reward-card.ts';
+import type { Card } from '../alfred/engine.ts';
 
 export interface Preview {
   card: Card;
@@ -14,7 +14,7 @@ export interface Preview {
 }
 export async function renderPreview(card: Card): Promise<Preview> {
   const started=performance.now();
-  const spin=await renderSpin(DEFAULT_WHEEL,card);
+  const spin=await renderCaseOpening(card);
   return {card,durationMs:spin.durationMs,animationBytes:spin.animation.length,
     renderMs:Math.round(performance.now()-started),
     opening:spin.animation.toString('base64'),reveal:spin.result.data.toString('base64'),

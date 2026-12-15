@@ -26,7 +26,7 @@ with sync_playwright() as p:
     page.locator("#reveal").click()
     page.wait_for_function("document.querySelector('#stage').dataset.phase === 'result'")
     assert page.locator("#status").inner_text() == "Final result · MDPV"
-    assert page.locator("#download").get_attribute("download").endswith(".webp")
+    assert page.locator("#download").get_attribute("download").endswith(".png")
     page.locator("#search").fill("Psilocin")
     assert page.locator("#cards option").count() == 1
     assert page.locator("#stage").get_attribute("data-phase") == "idle"

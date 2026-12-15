@@ -8,6 +8,35 @@ import { join } from 'node:path';
 import { CARDS, DEFAULT_WHEEL, drawCase, findCard, TIERS } from '../src/alfred/engine.ts';
 import { renderSpin, SPIN_SECONDS } from '../src/alfred/spin-animation.ts';
 
+import { renderRewardCard, rewardSvg } from '../src/alfred/reward-card.ts';
+
+test('family banner covers all twelve catalog sets and remains deterministic', ()=>{
+  const examples = [...new Map(CARDS.map(card=>[card.set,card])).values()];
+  assert.equal(examples.length,12);
+  for(const card of examples)assert.equal(rewardSvg(card),rewardSvg(card));
+  const inks=examples.map(card=>rewardSvg(card).match(/<rect x="12" y="34" width="3" height="20" fill="([^"]+)"/)?.[1]);
+  assert(inks.every(Boolean));
+  assert.equal(new Set(inks).size,12);
+});
+test('dedicated reward artwork covers every card and renders all tiers', async()=>{
+  for(const card of CARDS){
+    const svg=rewardSvg(card);
+    assert(svg.includes('NO. '+String(card.id+1).padStart(3,'0')+' / 464'));
+    assert(svg.includes(card.tier.toUpperCase()));
+    assert(svg.includes(String(CARDS.filter(c=>c.set===card.set).length)+' cards'));
+    assert(!svg.includes('FAMILY ART') && !svg.includes('SET PROFILE'));
+    assert(svg.includes('Georgia, DejaVu Serif, serif'));
+    assert(svg.includes('rx="8"') && svg.includes('rx="5"'));
+    assert(svg.includes('M19 113H620') && svg.includes('M19 156H620'));
+  }
+  for(const tier of DEFAULT_WHEEL){
+    const result=await renderRewardCard(tier.outcomes[0]!);
+    const meta=await sharp(result.data).metadata();
+    assert.equal(result.name,'card.png');assert.equal(meta.format,'png');
+    assert.equal(meta.width,640);assert.equal(meta.height,190);
+    assert(result.data.length<1024*1024);
+  }
+});
 function playtime(delay: number[]) { return delay.slice(0,-1).reduce((sum,ms)=>sum+ms,0); }
 test('server catalog and exact draw parity', ()=>{
   assert.equal(CARDS.length,464);
@@ -46,7 +75,7 @@ test('upstream animation timings and WebP/PNG output for all five tiers', {timeo
     if(output){
       await mkdir(output,{recursive:true});
       await writeFile(join(output,tier.tier+'-opening.webp'),spin.animation);
-      await writeFile(join(output,tier.tier+'-result.'+spin.result.name.split('.').at(-1)),spin.result.data);
+      await writeFile(join(output,tier.tier+'-result.png'),(await renderRewardCard(roll)).data);
       await writeFile(join(output,tier.tier+'.json'),JSON.stringify({
         card:roll,durationMs:spin.durationMs,animationBytes:spin.animation.length,renderMs,
       },null,2)+'\n');

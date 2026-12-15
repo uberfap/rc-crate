@@ -3,7 +3,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { CARDS, DEFAULT_WHEEL } from '../src/alfred/engine.ts';
-import { renderSpin } from '../src/alfred/spin-animation.ts';
+import { renderCaseOpening } from '../src/alfred/reward-card.ts';
 
 const args = process.argv.slice(2);
 if (args.length === 0 || args.includes('--help')) {
@@ -19,7 +19,7 @@ const output='dist/alfred-previews';
 await mkdir(output,{recursive:true});
 for(const card of cards){
   const start=performance.now();
-  const result=await renderSpin(DEFAULT_WHEEL,card);
+  const result=await renderCaseOpening(card);
   const stem=`${card.tier}-${card.id}`;
   const opening=stem+'-opening.webp';
   const reveal=stem+'-result.'+result.result.name.split('.').at(-1);
