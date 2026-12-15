@@ -18,7 +18,8 @@
     "visualizer": "node scripts/serve-alfred-visualizer.ts",
     "visualizer:build": "node scripts/build-alfred-visualizer.ts",
     "test:economy": "node --test tests/economy.test.ts",
-    "test:economy:documentdb": "node --test tests/economy-documentdb.test.ts"
+    "test:economy:documentdb": "node --test tests/economy-documentdb.test.ts",
+    "test:session": "node --test tests/play-session.test.ts"
   },
   "repository": {
     "type": "git",

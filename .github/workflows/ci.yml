@@ -89,6 +89,7 @@ jobs:
           node-version: '26'
       - run: npm install --include=optional
       - run: npm run test:economy
+      - run: npm run test:session
       - name: Start Alfred-compatible DocumentDB
         run: |
           docker run -d --name research-case-db -p 127.0.0.1:10260:10260 -e USERNAME=test -e PASSWORD=test -e DO_NOT_TRACK=1 ghcr.io/documentdb/documentdb/documentdb-local:pg18-1.2.0
