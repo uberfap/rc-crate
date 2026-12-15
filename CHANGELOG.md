@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a local playable test harness with persistent SQLite collections, the validated economy and Alfred-rendered single openings.
+
 - Adopt RC Crate as the display name; retain the existing repository URL, save keys and database collection identifiers. Discord command remains `/case`.
 
 - Rebalance to 500 RT per day and 50 RT per individual opening; registration includes the first day's allowance. No batch openings.

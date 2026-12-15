@@ -11,3 +11,5 @@ __pycache__/
 *.local
 .DS_Store
 Thumbs.db
+/.rc-local/
+/local-gameplay.png

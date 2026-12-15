@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RC Crate · Local playtest</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;--bg:#111217;--panel:#1a1c24;--line:#363847;--muted:#a9aabb;--accent:#b69aff;--gold:#ffd464}*{box-sizing:border-box}body{margin:0;color:#f4f2fa;background:var(--bg)}main{max-width:900px;margin:auto;padding:28px 18px 48px}header{display:flex;align-items:center;gap:12px;margin-bottom:24px}.mark{border:1px solid #735caa;color:#d4beff;background:#262035;padding:12px;border-radius:12px;font-weight:800}h1{font-size:27px;margin:0}p{margin:5px 0;color:var(--muted);font-size:13px;line-height:1.55}.tag{margin-left:auto;color:var(--muted);font-size:11px;text-align:right}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:14px}.wallet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:18px}.metric small{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:23px;margin-top:3px;font-variant-numeric:tabular-nums}.metric:first-child strong{color:var(--gold)}.stage{min-height:190px;background:#111214;padding:16px;display:grid;place-items:center;border-block:1px solid var(--line)}.stage img{width:100%;max-width:640px;aspect-ratio:640/190;display:block;object-fit:contain}.placeholder{color:var(--muted);text-align:center;padding:24px}.result{padding:16px 18px;min-height:76px}.result strong{font-size:21px;overflow-wrap:anywhere}.controls{display:flex;gap:10px;flex-wrap:wrap;padding:0 18px 18px;align-items:center}button,input{font:inherit;border:1px solid #4d5061;background:#14151b;color:inherit;padding:11px 14px;border-radius:9px}button{cursor:pointer;font-size:14px;font-weight:650}button.primary{background:var(--accent);color:#171023;border-color:var(--accent)}button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #d6c6ff;outline-offset:3px}#status{padding:0 18px 16px;font-size:13px;color:var(--muted)}.section{padding:18px}h2{font-size:18px;margin:0 0 12px}.odds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.odds div{border-top:3px solid var(--rarity);background:#15161e;border-radius:5px;padding:9px;font-size:12px}.odds b{display:block;margin-top:4px;font-size:17px}.collection{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:12px}.owned{padding:10px;border:1px solid var(--line);border-left:3px solid var(--rarity);border-radius:6px;min-width:0}.owned strong{overflow-wrap:anywhere}.owned small{display:block;color:var(--muted);margin-top:5px}input{width:100%;font-size:13px}a{color:#c6b6ff}footer{font-size:12px;color:var(--muted);line-height:1.6}[hidden]{display:none!important}@media(max-width:520px){main{padding:16px 10px}.wallet,.section{padding:12px}.metric strong{font-size:18px}.odds{gap:4px}.odds div{padding:5px;font-size:10px}.odds b{font-size:14px}.stage{min-height:110px;padding:8px}.tag{display:none}.collection{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head>
+<body><main><header><div class="mark">RC</div><div><h1>RC Crate</h1><p>Series 02 · Local gameplay test</p></div><div class="tag">VIRTUAL TOKENS ONLY<br>ALFRED NATIVE RENDERER</div></header>
+<section class="panel"><div class="wallet"><div class="metric"><small>Balance</small><strong id="balance">—</strong></div><div class="metric"><small>Collection</small><strong id="distinct">—</strong></div><div class="metric"><small>Lifetime openings</small><strong id="total">—</strong></div></div>
+<div class="stage" id="stage" data-phase="idle"><span id="placeholder" class="placeholder">Open one crate to see the actual Alfred animation.</span><img id="image" alt="" hidden></div>
+<div class="result"><strong id="result">Ready to open</strong><p id="detail">One card per opening.</p></div><div class="controls"><button id="open" class="primary" disabled>Open crate · 50 RT</button><button id="daily" disabled>Claim daily · 500 RT</button><button id="recover" hidden>Recover pending action</button></div><div id="status" role="status" aria-live="polite">Loading saved collection…</div></section>
+<section class="panel section"><h2>Opening odds</h2><div class="odds" id="odds"></div><p>Each opening is independent. A tier is selected, then a card uniformly from that tier.</p></section>
+<section class="panel section"><h2>Your collection</h2><input id="filter" type="search" placeholder="Filter collected cards" aria-label="Filter collected cards"><div id="collection" class="collection"></div></section>
+<footer>Local testing only. Tokens cannot be purchased or redeemed. Your save remains on this device and is not connected to Discord. <a href="https://github.com/uberfap/research-case">Source and licensing</a> · <a href="https://github.com/ResearchCommunity/Alfred">Alfred upstream</a>.</footer></main>
+<script id="data" type="application/json">/* GAME_DATA */</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('data').textContent),$=id=>document.getElementById(id);
+const colors={common:'#8b98ad',uncommon:'#4f8cff',rare:'#b45cff',epic:'#ff6abe',legendary:'#f7d04a'};
+const title=s=>s[0].toUpperCase()+s.slice(1);
+const key='rc-crate-local-pending-v1';let state=null,busy=false,pending=null,mediaUrl=null;
+try{const p=JSON.parse(localStorage.getItem(key));if(p&&['daily','open'].includes(p.action)&&/^\d{1,20}$/.test(p.id))pending=p}catch{}
+function message(s){$('status').textContent=s}
+function controls(){
+ $('open').disabled=busy||!!pending||!state||state.balance<data.rules.openingCost;
+ $('daily').disabled=busy||!!pending||!state||!state.dailyAvailable;
+ $('recover').hidden=!pending;$('recover').disabled=busy;
+}
+function inventory(){
+ if(!state)return;
+ const q=$('filter').value.toLowerCase(),list=data.cards.filter(c=>state.copies[c.id]&&[c.name,c.set,c.tier].some(x=>x.toLowerCase().includes(q))).sort((a,b)=>Object.keys(colors).indexOf(b.tier)-Object.keys(colors).indexOf(a.tier)||a.name.localeCompare(b.name));
+ const node=$('collection');node.replaceChildren();
+ for(const c of list){const card=document.createElement('div');card.className='owned';card.style.setProperty('--rarity',colors[c.tier]);const name=document.createElement('strong');name.textContent=c.name;const meta=document.createElement('small');meta.textContent=title(c.tier)+' · ×'+state.copies[c.id];card.append(name,meta);node.append(card);}
+ if(!list.length){const p=document.createElement('p');p.textContent='No collected cards match.';node.append(p)}
+}
+function update(s){state=s;$('balance').textContent=s.balance.toLocaleString()+' RT';$('distinct').textContent=s.distinct+' / '+data.cards.length;$('total').textContent=s.total.toLocaleString();inventory();controls();}
+function setPhase(phase){$('stage').dataset.phase=phase}
+function clearImage(){if(mediaUrl)URL.revokeObjectURL(mediaUrl);mediaUrl=null;$('image').hidden=true;$('image').removeAttribute('src');$('placeholder').hidden=false;}
+async function showImage(encoded,mime,alt,phase){
+ clearImage();const raw=atob(encoded),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
+ mediaUrl=URL.createObjectURL(new Blob([bytes],{type:mime}));const img=$('image');
+ await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Image failed'));img.alt=alt;img.src=mediaUrl;});
+ img.hidden=false;$('placeholder').hidden=true;setPhase(phase);
+}
+function receipt(r){
+ const x=r.result;$('result').style.color='';
+ if(x.kind==='daily'){$('result').textContent=x.ok?'Daily allowance claimed':'Already claimed today';$('detail').textContent=x.ok?'+'+x.granted+' RT':'The starting balance counts as the first day.';return;}
+ if(!x.ok){$('result').textContent='Not enough Research Tokens';$('detail').textContent='No card was awarded.';return;}
+ $('result').textContent=x.card.name;$('result').style.color=colors[x.card.tier];
+ $('detail').textContent=title(x.card.tier)+' · '+x.card.set+' · '+(x.copies===1?'New card':'Copy ×'+x.copies)+' · '+x.cost+' RT'+(r.replayed?' · Recorded result':'');
+}
+function newId(){const low=crypto.getRandomValues(new Uint32Array(1))[0]&0x3fffff;return String((BigInt(Date.now()-1420070400000)<<22n)|BigInt(low));}
+function remember(p){pending=p;try{if(p)localStorage.setItem(key,JSON.stringify(p));else localStorage.removeItem(key)}catch{}}
+async function run(action){
+ if(busy)return;
+ if(!pending)remember({action,id:newId()});
+ busy=true;controls();message('Submitting one '+pending.action+' request…');
+ try{
+   const response=await fetch('/api/action?'+new URLSearchParams(pending),{method:'POST',headers:{'X-RC-Local':'1'}});
+   const r=await response.json();if(!response.ok){if(['expired','future','invalid-id'].includes(r.code)){remember(null);update(await (await fetch('/api/state')).json());}throw Error(r.error);}
+   remember(null);
+   if(r.media){
+     $('result').textContent='Opening crate…';$('result').style.color='';$('detail').textContent='One recorded outcome';message('Playing Alfred’s actual animation.');
+     // Delay the display of the updated inventory until the reveal, never modify the actual award.
+     try{await showImage(r.media.opening,'image/webp','Crate opening animation','opening');await new Promise(resolve=>setTimeout(resolve,r.media.durationMs+1000));await showImage(r.media.reveal,r.media.revealMime,'Final card reveal','result');}
+     catch{clearImage();setPhase('result');$('placeholder').textContent='Image unavailable. Your recorded card is safe.';}
+   }else{clearImage();setPhase('result');$('placeholder').textContent='Recorded result';}
+   receipt(r.receipt);update(r.state);message(r.receipt.replayed?'Recovered previous action. No new charge.':'Saved locally.');
+ }catch(e){message(e.message+(pending?' · Recover pending action to retry safely.':''));}
+ finally{busy=false;controls();}
+}
+for(const t of data.odds){const el=document.createElement('div');el.style.setProperty('--rarity',colors[t.tier]);el.textContent=title(t.tier);const b=document.createElement('b');b.textContent=(t.tierChance*100).toFixed(0)+'%';el.append(b);$('odds').append(el)}
+$('open').addEventListener('click',()=>run('open'));$('daily').addEventListener('click',()=>run('daily'));$('recover').addEventListener('click',()=>run(pending.action));$('filter').addEventListener('input',inventory);
+fetch('/api/state').then(r=>{if(!r.ok)throw Error('Unable to load save');return r.json()}).then(s=>{update(s);message(pending?'Recover pending action before opening another crate.':'Ready. Each opening costs '+data.rules.openingCost+' RT.');}).catch(e=>message(e.message));
+</script></body></html>

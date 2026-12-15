@@ -94,6 +94,10 @@ To build the offline gallery yourself: `npm run visualizer:build`.
 
 The Alfred-compatible backend implements free, non-redeemable Research Tokens: 500 starting RT (the first day's allowance), 500 RT claimable each subsequent UTC day and 50 RT per individual opening. Unspent tokens carry over. No batch openings or separate free opening. Token debits and card awards are atomic; interaction receipts prevent duplicate awards during retries. See [economy design and tests](docs/economy.md). This backend is not yet enabled in Discord; the standalone preview tools do not change community inventories.
 
+### Local playable test
+
+Requires Node 26. Run `npm install --include=optional` and `npm run play`, then open http://127.0.0.1:4174. This uses the shared economy and actual Alfred renderer, with a persistent SQLite save in the ignored `.rc-local/` directory. No Discord account or database server is necessary. It is a single-player loopback-only testing harness, not a deployable multiplayer service. Daily allowance and card awards follow the same backend rules as the future Discord adapter.
+
 ## Credits and license
 
 Special thanks to Xenorio and the [Alfred](https://github.com/ResearchCommunity/Alfred) contributors for the inspiration. RC Crate is licensed under the [GNU Affero General Public License v3](LICENSE). See [NOTICE.md](NOTICE.md) for attribution and scope.
