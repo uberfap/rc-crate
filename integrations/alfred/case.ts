@@ -85,13 +85,13 @@ export class CaseCommand extends Command {
 								.setDescription('Collection page')
 								.setMinValue(1)
 								.setMaxValue(Math.ceil(CARDS.length / PAGE_SIZE)),
-						),
+						)
 						.addStringOption((o) => o.setName('family').setDescription('Filter by family')
 							.addChoices(...FAMILIES.map((family) => ({ name: family, value: family }))))
 						.addStringOption((o) => o.setName('rarity').setDescription('Filter by rarity')
 							.addChoices(...TIERS.map((tier) => ({ name: title(tier), value: tier }))))
 						.addStringOption((o) => o.setName('scope').setDescription('Owned, missing or complete catalogue')
-							.addChoices({name:'Owned',value:'owned'},{name:'Missing',value:'missing'},{name:'All',value:'all'}))
+							.addChoices({name:'Owned',value:'owned'},{name:'Missing',value:'missing'},{name:'All',value:'all'})),
 				),
 		);
 	}
