@@ -30,7 +30,3 @@ The subsequent editorial design replaces the shared crystal icon with twelve fam
 ## Dark analytical catalogue plates
 
 Final art uses a charcoal reference-catalogue layout with family band, independent game rarity, actual catalogue number, family size, and a five-tier histogram of actual card counts within the family. Family art is abstract and explicitly labeled, not measured spectra or chemical structures. No unverified external chemistry data is embedded. The reel and economy are unchanged. The owner's separate Compounds catalogue is a possible future identity source, but exact identity and formula validation must precede import.
-
-## Unified sharp-edged card treatment
-
-The reveal and scrolling cards share visual tokens in `card-style.ts`: charcoal surfaces, square corners, family-colored top rules, rarity-colored bottom rules and consistent typography. The decorative right-side artwork and set histogram are removed. The reveal keeps the actual catalogue index, set size and rarity, with no fabricated chemistry. Reel geometry, movement, timing, outcome selection and economy remain unchanged.
