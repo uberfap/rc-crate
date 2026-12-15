@@ -29,7 +29,10 @@ jobs:
         working-directory: alfred
       - run: yarn format && yarn config:schema
         working-directory: alfred
-      - run: yarn check
+      # Same checks as upstream yarn check, with a larger CI timeout for animation tests.
+      - run: yarn typecheck && yarn lint && yarn format:check
+        working-directory: alfred
+      - run: yarn test --testTimeout=30000
         working-directory: alfred
       - run: yarn build
         working-directory: alfred

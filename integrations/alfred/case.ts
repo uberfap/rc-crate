@@ -18,7 +18,7 @@ import { setTimeout } from 'node:timers/promises';
 import { CaseEconomy, RULES } from '../economy.ts';
 import { DocumentPlayerStore } from '../economy-repository.ts';
 import { CARDS, TIERS, type Tier } from '../engine.ts';
-import { collectionPage, FAMILIES, PAGE_SIZE, type CollectionFilter } from '../collection.ts';
+import { collectionPage, FAMILIES, PAGE_SIZE } from '../collection.ts';
 import { OpeningGate } from '../opening-gate.ts';
 import { PlaySession } from '../play-session.ts';
 import { renderCaseOpening } from '../reward-card.ts';
@@ -187,8 +187,11 @@ export class CaseCommand extends Command {
 					return;
 				}
 				const family = interaction.options.getString('family') ?? undefined;
-				const tier = (interaction.options.getString('rarity') ?? undefined) as Tier | undefined;
-				const scope = (interaction.options.getString('scope') ?? undefined) as CollectionFilter['scope'];
+				const rawTier = interaction.options.getString('rarity');
+				const tier = TIERS.find((value) => value === rawTier);
+				const rawScope = interaction.options.getString('scope');
+				const scope = (['owned', 'missing', 'all'] as const).find((value) => value === rawScope);
+				if ((rawTier !== null && !tier) || (rawScope !== null && !scope)) throw Error('Invalid collection filter');
 				const result = collectionPage(view.copies, { family, tier, scope, page: interaction.options.getInteger('page') ?? 1 });
 				const filters = [family && escapeMarkdown(family), tier && title(tier), title(result.scope)].filter(Boolean).join(' · ');
 				const lines = result.items.map(({card, copies}) =>
