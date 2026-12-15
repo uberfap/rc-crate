@@ -14,3 +14,7 @@ Run from RC Crate with Node 26 and Python 3.12:
 PowerShell: set $env:RC_MOLECULE_ARTWORK = 'molecule-artwork.json' before running the preview. No wallet or inventory changes. Generated output is not loaded by the production Discord command. With no manifest, the original text-only reel and reveal remain unchanged. The SVG paths are data-only, no user-supplied SVG, styles, links or external requests. CI exports the actual WebP and PNG for inspection. Production activation requires independent identity checks, licensing review and an actual Discord playtest.
 
 Source: https://github.com/uberfap/compounds/tree/8e8d360462ba7051139b710493ae9cec3b10cc78
+
+## Catalogue-wide render check
+
+`node scripts/preview-molecule-catalogue.ts` uses the real reward renderer for every stable card ID (including text fallbacks), checks PNG dimensions, and exports a family contact sheet and coverage report. This does not open a crate or change a player's inventory.

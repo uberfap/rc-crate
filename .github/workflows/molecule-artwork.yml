@@ -4,6 +4,7 @@ on:
     paths:
       - scripts/build_molecule_artwork.py
       - scripts/render-alfred-preview.ts
+      - scripts/preview-molecule-catalogue.ts
       - src/alfred/molecule-art.ts
       - src/alfred/spin-animation.ts
       - src/alfred/reward-card.ts
@@ -40,12 +41,15 @@ jobs:
         run: |
           node -e "const m=require('./molecule-artwork.json'); if (!m.icons.some(i=>i.name==='Caffeine')) throw Error('Caffeine preview unavailable');"
           RC_MOLECULE_ARTWORK=molecule-artwork.json npm run preview:alfred -- Caffeine
+      - name: Validate every catalogue reveal and export family overview
+        run: node scripts/preview-molecule-catalogue.ts
       - uses: actions/upload-artifact@v4
         with:
           name: molecular-artwork-prototype
           path: |
             molecule-artwork.json
             dist/alfred-previews/
+            dist/molecular-catalogue/
             NOTICE.md
             docs/molecular-artwork.md
           if-no-files-found: error
