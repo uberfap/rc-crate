@@ -14,6 +14,9 @@ with sync_playwright() as p:
     page.goto(url or (root / "dist/alfred-visualizer/index.html").as_uri())
     assert page.locator("#name").inner_text() == "MDPV"
     assert page.locator("#cards option").count() == (464 if url else 6)
+    page.locator("#inspect").click()
+    page.wait_for_function("document.querySelector(\'#stage\').dataset.phase === \'result\'", timeout=60000)
+    assert page.locator("#image").evaluate("(e) => [e.naturalWidth,e.naturalHeight]") == [420,600]
     page.locator("#play").click()
     page.wait_for_function("document.querySelector('#stage').dataset.phase === 'opening'", timeout=60000)
     assert page.locator("#image").evaluate("(e) => e.naturalWidth") == 640

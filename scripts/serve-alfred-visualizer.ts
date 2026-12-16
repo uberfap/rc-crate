@@ -3,6 +3,7 @@
 import { createServer } from 'node:http';
 import { CARDS, findCard } from '../src/alfred/engine.ts';
 import { renderPreview, visualizerPage } from '../src/visualizer/page.ts';
+import { renderRewardCard } from '../src/alfred/reward-card.ts';
 import { loadPreviewArtwork } from '../src/visualizer/artwork.ts';
 const artwork=await loadPreviewArtwork();
 const port=Number(process.env.PORT||4173);
@@ -19,7 +20,7 @@ const server=createServer(async(req,res)=>{
   if(req.method==='GET'&&url.pathname==='/'){
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html);return;
   }
-  if(req.method!=='POST'||url.pathname!=='/api/preview'){json(404,{error:'Not found'});return;}
+  if(req.method!=='POST'||!['/api/preview','/api/card'].includes(url.pathname)){json(404,{error:'Not found'});return;}
   if(req.headers.origin!=='http://'+host||req.headers['x-research-preview']!=='1'){
     json(403,{error:'Same-origin preview requests only'});return;
   }
@@ -31,7 +32,13 @@ const server=createServer(async(req,res)=>{
   if(style==='molecular'&&!artwork){json(400,{error:'No artwork manifest loaded'});return;}
   if(busy){json(429,{error:'Another preview is rendering; retry shortly'});return;}
   busy=true;
-  try{json(200,await renderPreview(card,style==='original'?undefined:artwork,style))}
+  try{
+    const selectedArtwork=style==='original'?undefined:artwork;
+    if(url.pathname==='/api/card'){
+      const image=await renderRewardCard(card,selectedArtwork);
+      json(200,{id:card.id,reveal:image.data.toString('base64')});
+    }else json(200,await renderPreview(card,selectedArtwork,style));
+  }
   catch(error){console.error('Render failed',error);json(500,{error:'Preview render failed'})}
   finally{busy=false}
 });

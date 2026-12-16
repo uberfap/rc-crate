@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import { CARDS } from '../src/alfred/engine.ts';
 import { parseMoleculeArtwork } from '../src/alfred/molecule-art.ts';
-import { renderRewardCard } from '../src/alfred/reward-card.ts';
+import { renderRewardCard, REWARD_WIDTH, REWARD_HEIGHT } from '../src/alfred/reward-card.ts';
 
 const manifest = process.argv[2] ?? 'molecule-artwork.json';
 const output = process.argv[3] ?? 'dist/molecular-catalogue';
@@ -24,8 +24,8 @@ for (const card of CARDS) {
   const image = await renderRewardCard(card, artwork);
   const meta = await sharp(image.data).metadata();
   assert.equal(meta.format, 'png');
-  assert.equal(meta.width, 640);
-  assert.equal(meta.height, 190);
+  assert.equal(meta.width, REWARD_WIDTH);
+  assert.equal(meta.height, REWARD_HEIGHT);
   largestBytes = Math.max(largestBytes, image.data.length);
   if (icon) {
     rendered++;
@@ -39,15 +39,15 @@ assert.equal(rendered + fallback, CARDS.length);
 
 const sheet = [...samples.values()];
 assert(sheet.length > 0);
-const columns = 2;
+const columns = 4;
 const gap = 16;
-const width = columns * 640 + (columns + 1) * gap;
-const height = Math.ceil(sheet.length / columns) * (190 + gap) + gap;
+const width = columns * REWARD_WIDTH + (columns + 1) * gap;
+const height = Math.ceil(sheet.length / columns) * (REWARD_HEIGHT + gap) + gap;
 await sharp({ create: { width, height, channels: 3, background: '#101318' } })
   .composite(sheet.map((sample, index) => ({
     input: sample.data,
-    left: gap + (index % columns) * (640 + gap),
-    top: gap + Math.floor(index / columns) * (190 + gap),
+    left: gap + (index % columns) * (REWARD_WIDTH + gap),
+    top: gap + Math.floor(index / columns) * (REWARD_HEIGHT + gap),
   })))
   .png()
   .toFile(join(output, 'family-preview.png'));

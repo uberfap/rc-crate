@@ -8,32 +8,30 @@ import { join } from 'node:path';
 import { CARDS, DEFAULT_WHEEL, drawCase, findCard, TIERS } from '../src/alfred/engine.ts';
 import { renderSpin, SPIN_SECONDS } from '../src/alfred/spin-animation.ts';
 
-import { renderRewardCard, rewardSvg } from '../src/alfred/reward-card.ts';
+import { renderRewardCard, rewardSvg, REWARD_WIDTH, REWARD_HEIGHT } from '../src/alfred/reward-card.ts';
 
-test('family banner covers all twelve catalog sets and remains deterministic', ()=>{
+test('portrait art covers twelve families and is deterministic', ()=>{
   const examples = [...new Map(CARDS.map(card=>[card.set,card])).values()];
   assert.equal(examples.length,12);
   for(const card of examples)assert.equal(rewardSvg(card),rewardSvg(card));
-  const inks=examples.map(card=>rewardSvg(card).match(/<rect x="12" y="34" width="3" height="20" fill="([^"]+)"/)?.[1]);
+  const inks=examples.map(card=>rewardSvg(card).match(/<stop stop-color="(#[0-9a-f]{6})"\/><stop offset="1" stop-color="#11171c"/)?.[1]);
   assert(inks.every(Boolean));
   assert.equal(new Set(inks).size,12);
 });
-test('dedicated reward artwork covers every card and renders all tiers', async()=>{
+test('portrait artwork covers every card and renders all tiers', async()=>{
   for(const card of CARDS){
     const svg=rewardSvg(card);
-    assert(svg.includes('NO. '+String(card.id+1).padStart(3,'0')+' / 464'));
+    assert(svg.includes(String(card.id+1).padStart(3,'0')+' / '+CARDS.length));
     assert(svg.includes(card.tier.toUpperCase()));
-    assert(svg.includes(String(CARDS.filter(c=>c.set===card.set).length)+' cards'));
-    assert(!svg.includes('FAMILY ART') && !svg.includes('SET PROFILE'));
-    assert(svg.includes('Georgia, DejaVu Serif, serif'));
-    assert(svg.includes('rx="8"') && svg.includes('rx="5"'));
-    assert(svg.includes('M19 113H620') && svg.includes('M19 156H620'));
+    assert(!/SERIES 02|CATALOGUE INDEX|SET SIZE|FICTIONAL COLLECTIBLE/.test(svg));
+    assert(svg.includes('viewBox="0 0 420 600"'));
+    assert(svg.includes('viewBox="0 0 64 64"'));
   }
   for(const tier of DEFAULT_WHEEL){
     const result=await renderRewardCard(tier.outcomes[0]!);
     const meta=await sharp(result.data).metadata();
     assert.equal(result.name,'card.png');assert.equal(meta.format,'png');
-    assert.equal(meta.width,640);assert.equal(meta.height,190);
+    assert.equal(meta.width,REWARD_WIDTH);assert.equal(meta.height,REWARD_HEIGHT);
     assert(result.data.length<1024*1024);
   }
 });
