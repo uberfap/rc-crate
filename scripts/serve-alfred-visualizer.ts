@@ -3,10 +3,12 @@
 import { createServer } from 'node:http';
 import { CARDS, findCard } from '../src/alfred/engine.ts';
 import { renderPreview, visualizerPage } from '../src/visualizer/page.ts';
+import { loadPreviewArtwork } from '../src/visualizer/artwork.ts';
+const artwork=await loadPreviewArtwork();
 const port=Number(process.env.PORT||4173);
 if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Invalid PORT');
 const hosts=new Set(['127.0.0.1:'+port,'localhost:'+port]);
-const html=await visualizerPage({mode:'live',cards:CARDS});
+const html=await visualizerPage({mode:'live',cards:CARDS,artworkAvailable:artwork!==undefined,artworkIds:[...(artwork?.keys()??[])]});
 let busy=false;
 const server=createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
@@ -24,10 +26,13 @@ const server=createServer(async(req,res)=>{
   const raw=url.searchParams.get('id')||'';
   const card=/^\d{1,6}$/.test(raw)?findCard(Number(raw)):undefined;
   if(!card){json(400,{error:'Unknown card'});return;}
+  const style=url.searchParams.get('style')??'original';
+  if(style!=='original'&&style!=='molecular'&&style!=='symbols'){json(400,{error:'Unknown preview style'});return;}
+  if(style==='molecular'&&!artwork){json(400,{error:'No artwork manifest loaded'});return;}
   if(busy){json(429,{error:'Another preview is rendering; retry shortly'});return;}
   busy=true;
-  try{json(200,await renderPreview(card))}
+  try{json(200,await renderPreview(card,style==='original'?undefined:artwork,style))}
   catch(error){console.error('Render failed',error);json(500,{error:'Preview render failed'})}
   finally{busy=false}
 });
-server.listen(port,'127.0.0.1',()=>console.log('Alfred visualizer: http://127.0.0.1:'+port));
+server.listen(port,'127.0.0.1',()=>console.log('Alfred visualizer: http://127.0.0.1:'+port+' · '+(artwork?.size??0)+' molecular icons'));

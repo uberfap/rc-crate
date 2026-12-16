@@ -2,7 +2,8 @@
 // Dedicated collectible artwork. The original Alfred reel remains unchanged.
 import sharp from 'sharp';
 import { CARDS, DEFAULT_WHEEL, TIERS, type Card } from './engine.ts';
-import { renderSpin, type RenderedSpin } from './spin-animation.ts';
+import { renderSpin, type ReelStyle, type RenderedSpin } from './spin-animation.ts';
+import { moleculeSvg, type MoleculeArtwork } from './molecule-art.ts';
 import { RARITY_STYLE } from './rarity-style.ts';
 
 const escapeXml = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -26,11 +27,12 @@ const THEMES: Record<string, Theme> = {
 const fallback: Theme = { ink: '#c3cdd5', paper: '#1e2833' };
 
 /** Dark catalogue plate with no decorative chart or illustration. */
-export function rewardSvg(card: Card): string {
+export function rewardSvg(card: Card, artwork?: MoleculeArtwork): string {
 	const color = RARITY_STYLE[card.tier].color;
 	const theme = THEMES[card.set] ?? fallback;
+	const molecule = moleculeSvg(artwork, card.id, card.name, 438, 57, 178, 96, '#c6ceda');
 	const nameLength = Array.from(new Intl.Segmenter().segment(card.name)).length;
-	const nameSize = Math.min(37, Math.floor(584 / (Math.max(1, nameLength) * .78)));
+	const nameSize = Math.min(37, Math.floor((molecule ? 404 : 584) / (Math.max(1, nameLength) * .78)));
 	const number = String(card.id + 1).padStart(3, '0');
 	const family = CARDS.filter(c => c.set === card.set);
 	const familyNumber = String(Object.keys(THEMES).indexOf(card.set) + 1).padStart(2, '0');
@@ -56,26 +58,26 @@ export function rewardSvg(card: Card): string {
 		<text x="428" y="44" font-size="9" letter-spacing="1" fill="#a5aeba">GAME RARITY</text>
 		<text x="620" y="46" font-size="13" font-weight="bold" text-anchor="end" fill="${color}">${card.tier.toUpperCase()}</text>
 		<text x="19" y="100" font-family="Georgia, DejaVu Serif, serif" font-size="${nameSize}" font-weight="bold" fill="#f1eee8">${escapeXml(card.name)}</text>
-		<path d="M19 113H620" stroke="#4b5562" stroke-width=".8"/>
+		<path d="M19 113H${molecule ? 421 : 620}" stroke="#4b5562" stroke-width=".8"/>
 		<text x="19" y="127" font-size="9" letter-spacing="1.1" fill="#9ea8b5">CATALOGUE INDEX</text>
 		<text x="219" y="127" font-size="9" letter-spacing="1.1" fill="#9ea8b5">SET SIZE</text>
 		<text x="19" y="147" font-size="15" font-weight="bold" fill="#e1e4e9">NO. ${number} / ${CARDS.length}</text>
 		<text x="219" y="147" font-size="15" font-weight="bold" fill="#e1e4e9">${family.length} cards</text>
-		<path d="M19 156H620" stroke="#4b5562" stroke-width=".8"/>
+		${molecule}<path d="M19 156H620" stroke="#4b5562" stroke-width=".8"/>
 		<text x="19" y="171" font-size="9" letter-spacing="1.5" fill="#aeb7c2">ALBERT THE DEALER</text>
 		<text x="620" y="171" text-anchor="end" font-size="9" letter-spacing=".5" fill="#aeb7c2">FICTIONAL COLLECTIBLE</text>
 	</g>
 </svg>`;
 }
 
-export async function renderRewardCard(card: Card): Promise<RenderedSpin['result']> {
-	return { name: 'card.png', data: await sharp(Buffer.from(rewardSvg(card))).png().toBuffer() };
+export async function renderRewardCard(card: Card, artwork?: MoleculeArtwork): Promise<RenderedSpin['result']> {
+	return { name: 'card.png', data: await sharp(Buffer.from(rewardSvg(card, artwork))).png().toBuffer() };
 }
 
-export async function renderCaseOpening(card: Card): Promise<RenderedSpin> {
-	const spin = await renderSpin(DEFAULT_WHEEL, card);
+export async function renderCaseOpening(card: Card, artwork?: MoleculeArtwork, style: ReelStyle = 'molecular'): Promise<RenderedSpin> {
+	const spin = await renderSpin(DEFAULT_WHEEL, card, Math.random, artwork, style);
 	try {
-		return { ...spin, result: await renderRewardCard(card) };
+		return { ...spin, result: await renderRewardCard(card, artwork) };
 	} catch {
 		// If the dedicated artwork fails, retain Alfred's original result attachment.
 		return spin;

@@ -14,7 +14,7 @@ h1{font-size:clamp(20px,4vw,27px);line-height:1.15;margin:0}header p{margin:5px 
 input,select,button,a.download{font:inherit;border:1px solid #454858;border-radius:8px;background:#14151b;color:#f3f2f7;padding:10px 12px;min-width:0}
 input,select{width:100%}button,a.download{cursor:pointer;font-size:13px;font-weight:650}button.primary{background:#b49aff;border-color:#b49aff;color:#171123}button:disabled,select:disabled,input:disabled{opacity:.5;cursor:default}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #cebfff;outline-offset:3px}
-.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#status{font-size:13px;color:var(--muted);flex:1;min-width:145px}#status[data-error="true"]{color:#ffb6b6}
+.artwork-controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}.coverage{font-size:12px;color:var(--muted);line-height:1.5}.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#status{font-size:13px;color:var(--muted);flex:1;min-width:145px}#status[data-error="true"]{color:#ffb6b6}
 .stage{display:grid;place-items:center;min-height:190px;background:#111214;padding:16px;position:relative;border-block:1px solid var(--border)}
 .stage img{display:block;width:100%;max-width:640px;height:auto;aspect-ratio:640/190;object-fit:contain}
 .placeholder{padding:24px;color:var(--muted);text-align:center;line-height:1.7;font-size:14px}.placeholder strong{color:#e6dfff;display:block;font-size:16px}
@@ -22,7 +22,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .kicker{font-size:11px;text-transform:uppercase;letter-spacing:.13em;color:var(--tier);font-weight:750}.name{font-size:23px;font-weight:750;overflow-wrap:anywhere}.sub{color:var(--muted);font-size:13px}
 .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.metric{border:1px solid var(--border);border-radius:9px;padding:12px;min-width:0}.metric small{display:block;color:var(--muted);font-size:11px;margin-bottom:6px}.metric strong{font-size:17px;font-variant-numeric:tabular-nums}
 footer{padding-top:18px;color:var(--muted);font-size:12px;line-height:1.65}a{color:#c6b6ff}a.download{text-decoration:none;display:inline-block}a.download[aria-disabled=true]{pointer-events:none;opacity:.5}[hidden]{display:none!important}
-@media(max-width:520px){main{padding:18px 12px 30px}.mode{display:none}.controls,.details{padding:13px}.filters{grid-template-columns:1fr}.stage{min-height:105px;padding:8px}.metrics{gap:6px}.metric{padding:8px}.metric strong{font-size:14px}.actions{gap:6px}#status{flex-basis:100%}}
+@media(max-width:520px){main{padding:18px 12px 30px}.mode{display:none}.controls,.details{padding:13px}.filters,.artwork-controls{grid-template-columns:1fr}.stage{min-height:105px;padding:8px}.metrics{gap:6px}.metric{padding:8px}.metric strong{font-size:14px}.actions{gap:6px}#status{flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -31,15 +31,16 @@ footer{padding-top:18px;color:var(--muted);font-size:12px;line-height:1.65}a{col
 <section class="panel" aria-label="Animation preview">
 <div class="controls">
 <div class="filters"><label>Filter by name, set or rarity<input id="search" type="search" placeholder="Search cards…" autocomplete="off"></label><label>Preview outcome<select id="cards"></select></label></div>
+<div id="artworkControls"><div class="artwork-controls"><label>Artwork style<select id="artworkStyle"><option value="symbols" selected>Family symbols</option><option value="original">Original Alfred cards</option><option value="molecular">Molecular reference preview</option></select></label><label id="coverageFilterLabel">Artwork coverage<select id="artworkFilter"><option value="all">All cards</option><option value="available">With reference artwork</option><option value="missing">Text-only fallback</option></select></label></div><div id="coverage" class="coverage"></div></div>
 <div class="actions"><button id="play" class="primary" type="button">Play preview</button><button id="reveal" type="button" disabled>Show final result</button><a id="download" class="download" aria-disabled="true">Save image</a><span id="status" role="status" aria-live="polite">Ready</span></div>
 </div>
 <div id="stage" class="stage" data-phase="idle"><div id="placeholder" class="placeholder"><strong>Actual Alfred-rendered animation</strong>Choose a card and press Play preview.</div><img id="image" alt="" hidden></div>
 <div class="details">
-<div class="identity"><div class="bar" aria-hidden="true"></div><div><div id="tier" class="kicker"></div><div id="name" class="name"></div><div id="set" class="sub"></div></div></div>
+<div class="identity"><div class="bar" aria-hidden="true"></div><div><div id="tier" class="kicker"></div><div id="name" class="name"></div><div id="set" class="sub"></div><div id="artworkStatus" class="sub"></div></div></div>
 <div class="metrics"><div class="metric"><small>Opening duration</small><strong id="duration">—</strong></div><div class="metric"><small>WebP size</small><strong id="bytes">—</strong></div><div class="metric"><small>Render time</small><strong id="render">—</strong></div></div>
 </div>
 </section>
-<footer>Preview only. The outcome is chosen explicitly; no card is awarded or saved. Images are the actual server-rendered attachments, not a recreated browser reel. <a href="https://github.com/uberfap/rc-crate" target="_blank" rel="noopener noreferrer">RC Crate source</a> · <a href="https://github.com/ResearchCommunity/Alfred" target="_blank" rel="noopener noreferrer">Alfred upstream</a> · GNU AGPL v3.</footer>
+<footer>Preview only. The outcome is chosen explicitly; no card is awarded or saved. Images are the actual server-rendered attachments, not a recreated browser reel. <a href="https://github.com/uberfap/rc-crate" target="_blank" rel="noopener noreferrer">RC Crate source</a> · <a href="https://github.com/ResearchCommunity/Alfred" target="_blank" rel="noopener noreferrer">Alfred upstream</a> · GNU AGPL v3. Thanks to Xenorio and Alfred contributors for the original renderer and to Xenorio for suggesting molecular icons. Molecular artwork is an optional source-consistent reference preview, not independently verified chemical data.</footer>
 </main>
 <script id="data" type="application/json">/* VISUALIZER_DATA */</script>
 <script>
@@ -51,6 +52,15 @@ const order=['legendary','epic','rare','uncommon','common'];
 const title=s=>s[0].toUpperCase()+s.slice(1);
 const cards=new Map(data.cards.map(c=>[c.id,c]));
 const previews=new Map((data.previews||[]).map(p=>[p.card.id,p]));
+const molecularPreviews=new Map((data.molecularPreviews||[]).map(p=>[p.card.id,p]));
+const symbolPreviews=new Map((data.symbolPreviews||[]).map(p=>[p.card.id,p]));
+const artworkIds=new Set(data.artworkIds||[]);
+$('coverageFilterLabel').hidden=!data.artworkAvailable;
+$('artworkStyle').querySelector('[value="molecular"]').disabled=!data.artworkAvailable;
+$('artworkStyle').value=data.mode==='live'||symbolPreviews.size?'symbols':'original';
+$('coverage').hidden=!data.artworkAvailable;
+$('coverage').textContent=artworkIds.size+' / '+cards.size+' displayed cards have reference artwork · other cards retain the original layout';
+const style=()=>$('artworkStyle').value;
 let current=null,preview=null,token=0,timer=null,objectUrl=null,loading=false;
 $('mode').textContent=data.mode==='live'?cards.size+' cards · live renderer':cards.size+' examples · offline gallery';
 function status(message,error=false){$('status').textContent=message;$('status').dataset.error=String(error)}
@@ -64,6 +74,7 @@ function clearMedia(){
 function details(card,p){
  $('tier').textContent=card?title(card.tier)+' · Preview':'No match';$('name').textContent=card?.name||'No matching cards';$('set').textContent=card?.set||'Try another filter';
  document.documentElement.style.setProperty('--tier',colors[card?.tier]||'#a48aff');
+ $('artworkStatus').textContent=card?(style()==='symbols'?'Family symbol · '+(artworkIds.has(card.id)?'molecular reveal':'original reveal'):style()==='original'?'Original artwork':artworkIds.has(card.id)?'Source-consistent molecular reference preview':'No reference artwork · original layout'):'';
  $('duration').textContent=p?(p.durationMs/1000).toFixed(2)+' s':'—';
  $('bytes').textContent=p?(p.animationBytes/1000000).toFixed(2)+' MB':'—';
  $('render').textContent=p?(p.renderMs/1000).toFixed(2)+' s':'—';
@@ -71,13 +82,14 @@ function details(card,p){
 function selectCard(){
  clearMedia();current=cards.get(Number($('cards').value))||null;
  if(!$('cards').value)current=null;
- preview=current?previews.get(current.id)||null:null;details(current,preview);
+ preview=current?(style()==='symbols'?symbolPreviews.get(current.id):style()==='molecular'&&artworkIds.has(current.id)?molecularPreviews.get(current.id):previews.get(current.id))||null:null;details(current,preview);
  $('play').disabled=!current||loading;$('play').textContent='Play preview';
  status(current?'Ready to preview':'No matching cards');
 }
 function populate(){
  const old=$('cards').value, q=$('search').value.trim().toLowerCase();
- const found=[...cards.values()].filter(c=>[c.name,c.set,c.tier].some(s=>s.toLowerCase().includes(q)));
+ const coverage=$('artworkFilter').value;
+ const found=[...cards.values()].filter(c=>[c.name,c.set,c.tier].some(s=>s.toLowerCase().includes(q))&&(coverage==='all'||(coverage==='available'?artworkIds.has(c.id):!artworkIds.has(c.id))));
  $('cards').replaceChildren();
  for(const tier of order){
    const group=document.createElement('optgroup');group.label=title(tier);
@@ -112,18 +124,19 @@ function showResult(){if(preview&&current)media(preview.reveal,preview.revealMim
 async function play(){
  if(!current||loading)return;
  if(!preview){
-   loading=true;$('play').disabled=true;$('cards').disabled=true;$('search').disabled=true;status('Rendering with Alfred’s Sharp renderer…');
+   loading=true;$('play').disabled=true;$('cards').disabled=true;$('search').disabled=true;$('artworkStyle').disabled=true;$('artworkFilter').disabled=true;status('Rendering with Alfred’s Sharp renderer…');
    try{
-     const response=await fetch('/api/preview?id='+encodeURIComponent(current.id),{method:'POST',headers:{'X-Research-Preview':'1'}});
+     const response=await fetch('/api/preview?id='+encodeURIComponent(current.id)+'&style='+encodeURIComponent(style()),{method:'POST',headers:{'X-Research-Preview':'1'}});
      const result=await response.json();if(!response.ok)throw Error(result.error||'Render failed');
-     if(result.card.id!==current.id)throw Error('Incorrect preview outcome');
+     if(result.card.id!==current.id||result.card.name!==current.name||Boolean(result.molecularArtwork)!==(style()!=='original'&&artworkIds.has(current.id)))throw Error('Incorrect preview outcome');
      preview=result;details(current,preview);
    }catch(error){status(error.message||'Render failed',true);return}
-   finally{loading=false;$('play').disabled=false;$('cards').disabled=false;$('search').disabled=false}
+   finally{loading=false;$('play').disabled=false;$('cards').disabled=false;$('search').disabled=false;$('artworkStyle').disabled=false;$('artworkFilter').disabled=false}
  }
  media(preview.opening,'image/webp','opening');
 }
 $('cards').addEventListener('change',selectCard);$('search').addEventListener('input',populate);$('play').addEventListener('click',play);$('reveal').addEventListener('click',showResult);
+$('artworkStyle').addEventListener('change',selectCard);$('artworkFilter').addEventListener('change',populate);
 window.addEventListener('pagehide',()=>{clearTimeout(timer);if(objectUrl)URL.revokeObjectURL(objectUrl)});
 populate();
 </script>

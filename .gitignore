@@ -13,3 +13,6 @@ __pycache__/
 Thumbs.db
 /.rc-local/
 /local-gameplay.png
+
+# Optional generated prototype artwork
+/molecule-artwork.json
