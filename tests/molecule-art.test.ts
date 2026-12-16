@@ -31,8 +31,8 @@ test('optional artwork renders within reveal and preserves spin timing', {timeou
   assert.notEqual(rewardSvg(card, art), rewardSvg(card));
   const result = await renderRewardCard(card, art);
   const meta = await sharp(result.data).metadata();
-  assert.equal(meta.width, 640);
-  assert.equal(meta.height, 190);
+  assert.equal(meta.width, 420);
+  assert.equal(meta.height, 600);
   const spin = await renderSpin(DEFAULT_WHEEL, card, () => 0.5, art);
   assert.equal(spin.durationMs, 5000);
   assert.equal((await sharp(spin.animation, {animated:true}).metadata()).pageHeight, 190);

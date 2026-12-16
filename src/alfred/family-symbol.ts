@@ -15,10 +15,10 @@ const SYMBOLS: Readonly<Record<string, string>> = {
   Classics: '<circle cx="32" cy="32" r="24"/><path d="M32 16 48 32 32 48 16 32Z"/><circle cx="32" cy="32" r="4"/>',
 };
 
-export function familySymbolSvg(family: string, color: string): string {
+export function familySymbolSvg(family: string, color: string, x = 37, y = 35, size = 54): string {
   const shape = SYMBOLS[family];
   if (!shape || !/^#[0-9a-f]{6}$/i.test(color)) return '';
-  return '<svg x="37" y="35" width="54" height="54" viewBox="0 0 64 64" aria-hidden="true">' +
+  return '<svg x="' + x + '" y="' + y + '" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" aria-hidden="true">' +
     '<g fill="none" stroke="' + color + '" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">' +
     shape + '</g></svg>';
 }

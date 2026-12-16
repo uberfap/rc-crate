@@ -23,7 +23,7 @@ with sync_playwright() as p:
     assert page.locator("#duration").inner_text() == "5.00 s"
     page.locator("#reveal").click()
     page.wait_for_function("document.querySelector('#stage').dataset.phase === 'result'")
-    assert page.locator("#image").evaluate("(e) => e.naturalWidth") == 640
+    assert page.locator("#image").evaluate("(e) => [e.naturalWidth,e.naturalHeight]") == [420,600]
     molecular = page.locator("#image").evaluate("(e) => fetch(e.src).then(r=>r.arrayBuffer()).then(b=>b.byteLength)")
     page.locator("#artworkStyle").select_option("original")
     assert page.locator("#stage").get_attribute("data-phase") == "idle"
@@ -41,7 +41,7 @@ with sync_playwright() as p:
         page.locator("#artworkFilter").select_option("missing")
         assert page.locator("#cards option").count() == 202
         page.locator("#artworkStyle").select_option("molecular")
-        assert "original layout" in page.locator("#artworkStatus").inner_text()
+        assert "family emblem" in page.locator("#artworkStatus").inner_text()
         page.locator("#play").click()
         page.wait_for_function("document.querySelector('#stage').dataset.phase === 'opening'", timeout=60000)
     for width in [320, 375, 900]:

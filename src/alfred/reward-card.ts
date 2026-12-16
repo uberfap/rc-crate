@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Dedicated collectible artwork. The original Alfred reel remains unchanged.
+// Portrait reference card; separate from Xenorio and Alfred's original reel.
 import sharp from 'sharp';
-import { CARDS, DEFAULT_WHEEL, TIERS, type Card } from './engine.ts';
+import { CARDS, DEFAULT_WHEEL, type Card } from './engine.ts';
 import { renderSpin, type ReelStyle, type RenderedSpin } from './spin-animation.ts';
 import { moleculeSvg, type MoleculeArtwork } from './molecule-art.ts';
+import { familySymbolSvg } from './family-symbol.ts';
 import { RARITY_STYLE } from './rarity-style.ts';
-
+export const REWARD_WIDTH = 420;
+export const REWARD_HEIGHT = 600;
 const escapeXml = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 // Family accents are independent from game rarity.
@@ -26,60 +28,56 @@ const THEMES: Record<string, Theme> = {
 };
 const fallback: Theme = { ink: '#c3cdd5', paper: '#1e2833' };
 
-/** Dark catalogue plate with no decorative chart or illustration. */
+/** Family emblems are abstract catalogue identifiers, not chemical structures. */
 export function rewardSvg(card: Card, artwork?: MoleculeArtwork): string {
-	const color = RARITY_STYLE[card.tier].color;
-	const theme = THEMES[card.set] ?? fallback;
-	const molecule = moleculeSvg(artwork, card.id, card.name, 438, 57, 178, 96, '#c6ceda');
-	const nameLength = Array.from(new Intl.Segmenter().segment(card.name)).length;
-	const nameSize = Math.min(37, Math.floor((molecule ? 404 : 584) / (Math.max(1, nameLength) * .78)));
-	const number = String(card.id + 1).padStart(3, '0');
-	const family = CARDS.filter(c => c.set === card.set);
-	const familyNumber = String(Object.keys(THEMES).indexOf(card.set) + 1).padStart(2, '0');
-	const tierIndex = TIERS.indexOf(card.tier);
-	const marks = TIERS.map((_, i) => `<rect x="${573 + i * 9}" y="20" width="6" height="3" rx="1" fill="${color}" opacity="${i <= tierIndex ? 1 : .22}"/>`).join('');
-	return `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="190" viewBox="0 0 640 190">
-	<defs>
-		<linearGradient id="paper" x2="1" y2="1"><stop stop-color="#181c22"/><stop offset="1" stop-color="#101318"/></linearGradient>
-		<linearGradient id="family"><stop stop-color="${theme.paper}"/><stop offset="1" stop-color="#14171d"/></linearGradient>
-		<pattern id="grain" width="17" height="13" patternUnits="userSpaceOnUse"><path d="M2 3h1m8 7h1m6 -5h1M5 11h1" stroke="#b3bfce" stroke-opacity=".07"/></pattern>
-	</defs>
-	<rect x="1" y="1" width="638" height="188" rx="8" fill="url(#paper)" stroke="#505965" stroke-width="1.5"/>
-	<rect x="6" y="6" width="628" height="178" rx="5" fill="url(#grain)" stroke="#343c46"/>
-	<path d="M10 10H52M10 10V32M630 180H588M630 180V158" fill="none" stroke="${color}" stroke-width="1.5"/>
-	<g font-family="DejaVu Sans, sans-serif">
-		<text x="19" y="24" font-size="11" font-weight="bold" letter-spacing="1.7" fill="#f3f0e9">RC CRATE</text>
-		<text x="107" y="24" font-size="9" letter-spacing="1.1" fill="#9ea8b5">REFERENCE CATALOGUE</text>
-		${marks}
-		<rect x="12" y="34" width="404" height="20" rx="2" fill="url(#family)" stroke="${theme.ink}" stroke-opacity=".3"/>
-		<rect x="12" y="34" width="3" height="20" fill="${theme.ink}"/>
-		<text x="22" y="48" font-size="10" font-weight="bold" letter-spacing=".8" fill="${theme.ink}">${escapeXml(card.set.toUpperCase())}</text>
-		<text x="407" y="48" font-size="9" text-anchor="end" fill="#c4cbd4">FAMILY ${familyNumber} / ${Object.keys(THEMES).length}</text>
-		<text x="428" y="44" font-size="9" letter-spacing="1" fill="#a5aeba">GAME RARITY</text>
-		<text x="620" y="46" font-size="13" font-weight="bold" text-anchor="end" fill="${color}">${card.tier.toUpperCase()}</text>
-		<text x="19" y="100" font-family="Georgia, DejaVu Serif, serif" font-size="${nameSize}" font-weight="bold" fill="#f1eee8">${escapeXml(card.name)}</text>
-		<path d="M19 113H${molecule ? 421 : 620}" stroke="#4b5562" stroke-width=".8"/>
-		<text x="19" y="127" font-size="9" letter-spacing="1.1" fill="#9ea8b5">CATALOGUE INDEX</text>
-		<text x="219" y="127" font-size="9" letter-spacing="1.1" fill="#9ea8b5">SET SIZE</text>
-		<text x="19" y="147" font-size="15" font-weight="bold" fill="#e1e4e9">NO. ${number} / ${CARDS.length}</text>
-		<text x="219" y="147" font-size="15" font-weight="bold" fill="#e1e4e9">${family.length} cards</text>
-		${molecule}<path d="M19 156H620" stroke="#4b5562" stroke-width=".8"/>
-		<text x="19" y="171" font-size="9" letter-spacing="1.5" fill="#aeb7c2">ALBERT THE DEALER</text>
-		<text x="620" y="171" text-anchor="end" font-size="9" letter-spacing=".5" fill="#aeb7c2">FICTIONAL COLLECTIBLE</text>
-	</g>
+  const color = RARITY_STYLE[card.tier].color;
+  const theme = THEMES[card.set] ?? fallback;
+  const number = String(card.id + 1).padStart(3, '0');
+  const molecule = moleculeSvg(artwork, card.id, card.name, 52, 164, 316, 244, '#f4ede0');
+  const emblem = familySymbolSvg(card.set, theme.ink, 104, 182, 212);
+  const familyMark = familySymbolSvg(card.set, theme.ink, 36, 34, 30);
+  const length = Array.from(new Intl.Segmenter().segment(card.name)).length;
+  const nameSize = Math.min(42, Math.floor(340 / (Math.max(1, length) * .74)));
+  const familyName = card.set === 'Amphetamines & related' ? 'Amphetamines' : card.set;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${REWARD_WIDTH}" height="${REWARD_HEIGHT}" viewBox="0 0 420 600">
+  <defs>
+    <linearGradient id="frame" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${color}"/><stop offset=".48" stop-color="#343943"/><stop offset="1" stop-color="${color}"/></linearGradient>
+    <radialGradient id="field" cx=".5" cy=".45" r=".75"><stop stop-color="${theme.paper}"/><stop offset="1" stop-color="#11171c"/></radialGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="${theme.ink}" stroke-opacity=".09" stroke-width=".6"/></pattern>
+    <clipPath id="window"><rect x="28" y="106" width="364" height="329" rx="5"/></clipPath>
+  </defs>
+  <rect x="2" y="2" width="416" height="596" rx="23" fill="url(#frame)"/>
+  <rect x="8" y="8" width="404" height="584" rx="18" fill="#12171d" stroke="#11161b" stroke-width="2"/>
+  <rect x="15" y="15" width="390" height="570" rx="12" fill="none" stroke="${color}" stroke-opacity=".65"/>
+  <g font-family="DejaVu Sans, sans-serif">
+    ${familyMark}
+    <text x="78" y="47" fill="#e9e9e4" font-size="18" font-weight="bold" letter-spacing="2">RC CRATE</text>
+    <path d="M30 77H390" stroke="#353c45"/>
+    <text x="210" y="93" fill="${theme.ink}" text-anchor="middle" font-size="12" letter-spacing="2">${escapeXml(familyName.toUpperCase())}</text>
+    <g clip-path="url(#window)">
+      <rect x="28" y="106" width="364" height="329" fill="url(#field)"/>
+      <rect x="28" y="106" width="364" height="329" fill="url(#grid)"/>
+      <g fill="none" stroke="${theme.ink}" stroke-width="1">
+        <circle cx="210" cy="271" r="141" opacity=".23"/>
+        <circle cx="210" cy="271" r="130" opacity=".12" stroke-dasharray="2 7"/>
+        <path d="M210 120V143M210 399V422M59 271H82M338 271H361" opacity=".45"/>
+        <path d="M36 138V114H60M360 114H384V138M36 403V427H60M360 427H384V403" opacity=".7"/>
+      </g>
+      ${molecule || emblem}
+    </g>
+    <rect x="28" y="106" width="364" height="329" rx="5" fill="none" stroke="${theme.ink}" stroke-opacity=".55"/>
+    <text x="210" y="477" text-anchor="middle" font-family="Georgia, DejaVu Serif, serif" font-weight="bold" font-size="${nameSize}" fill="#f3f0e9">${escapeXml(card.name)}</text>
+    <path d="M44 500H376" stroke="${theme.ink}" stroke-opacity=".35"/>
+    <text x="210" y="535" text-anchor="middle" font-size="15" font-weight="bold" letter-spacing="3" fill="${color}">${card.tier.toUpperCase()}</text>
+    <text x="210" y="562" text-anchor="middle" font-size="11" fill="#9ea8b5">${number} / ${CARDS.length}</text>
+  </g>
 </svg>`;
 }
-
 export async function renderRewardCard(card: Card, artwork?: MoleculeArtwork): Promise<RenderedSpin['result']> {
-	return { name: 'card.png', data: await sharp(Buffer.from(rewardSvg(card, artwork))).png().toBuffer() };
+  return { name: 'card.png', data: await sharp(Buffer.from(rewardSvg(card, artwork))).png().toBuffer() };
 }
-
 export async function renderCaseOpening(card: Card, artwork?: MoleculeArtwork, style: ReelStyle = 'molecular'): Promise<RenderedSpin> {
-	const spin = await renderSpin(DEFAULT_WHEEL, card, Math.random, artwork, style);
-	try {
-		return { ...spin, result: await renderRewardCard(card, artwork) };
-	} catch {
-		// If the dedicated artwork fails, retain Alfred's original result attachment.
-		return spin;
-	}
+  const spin = await renderSpin(DEFAULT_WHEEL, card, Math.random, artwork, style);
+  try { return { ...spin, result: await renderRewardCard(card, artwork) }; }
+  catch { return spin; }
 }
